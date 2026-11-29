@@ -907,7 +907,7 @@ Object.assign(copy.en, {
   bookingSendCode: "Send code",
   bookingVerifyCode: "Enter your code",
   bookingOtpSentWhatsApp: "Check WhatsApp for your verification code.",
-  bookingCheckWhatsApp: "The restaurant will contact you on WhatsApp about this booking.",
+  bookingCheckWhatsApp: "Booking details and updates will be sent to your WhatsApp.",
 });
 Object.assign(copy.vi, {
   navHome: "Trang chủ",
@@ -940,7 +940,7 @@ Object.assign(copy.vi, {
   bookingSendCode: "Gửi mã",
   bookingVerifyCode: "Nhập mã xác minh",
   bookingOtpSentWhatsApp: "Kiểm tra WhatsApp để lấy mã xác minh.",
-  bookingCheckWhatsApp: "Nhà hàng sẽ liên hệ bạn qua WhatsApp về đơn đặt bàn này.",
+  bookingCheckWhatsApp: "Thông tin đặt bàn và cập nhật mới sẽ gửi qua WhatsApp của bạn.",
 });
 Object.assign(copy.ko, {
   navHome: "홈",
