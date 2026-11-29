@@ -12,6 +12,7 @@ import { useBookingRealtime } from "@/hooks/use-booking-realtime";
 import { addDays, restaurantNow } from "@/lib/bookingSlots";
 import type { Booking, RestaurantTable } from "@/types/booking";
 import { BookingDialog, StatusBadge } from "@/components/admin/BookingDialog";
+import { BookingBackupDialog } from "@/components/admin/BookingBackupDialog";
 import { STATUS_STYLE, byTableNumber } from "@/features/time-map/timeMapUtils";
 import { cn } from "@/lib/utils";
 
@@ -124,9 +125,12 @@ export function AdminBookings() {
           <h2 className="text-xl font-semibold text-[#2b1d17]">Reservations</h2>
           <p className="text-sm text-[#7a5a4c]">{result.totalElements} {status === "ALL" ? "" : STATUS_FILTERS.find((item) => item.value === status)?.label.toLowerCase()} booking(s){date ? ` on ${date}` : ""}</p>
         </div>
-        <Button variant="outline" size="sm" className="rounded-full" disabled={loading} onClick={() => void load()}>
-          <RefreshCw className={cn("mr-2 h-4 w-4", loading && "animate-spin")} />Refresh
-        </Button>
+        <div className="flex gap-2">
+          <BookingBackupDialog />
+          <Button variant="outline" size="sm" className="rounded-full" disabled={loading} onClick={() => void load()}>
+            <RefreshCw className={cn("mr-2 h-4 w-4", loading && "animate-spin")} />Refresh
+          </Button>
+        </div>
       </div>
 
       {/* Filters */}

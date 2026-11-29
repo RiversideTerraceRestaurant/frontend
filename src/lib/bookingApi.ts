@@ -1,4 +1,4 @@
-import { ApiError, json, request } from "@/lib/api";
+import { ApiError, apiBase, json, request } from "@/lib/api";
 import type {
   Booking,
   BookingPage,
@@ -112,6 +112,24 @@ export const adminBookingApi = {
       status: booking.status,
       note: booking.note,
     })).then(notifyBookingsChanged),
+  /** Downloads the CSV backup of pending/confirmed bookings from `from` onwards. */
+  downloadBackup: async (from: string) => {
+    let response: Response;
+    try {
+      response = await fetch(`${apiBase}/admin/bookings/export${search({ from })}`, { credentials: "include" });
+    } catch { throw new ApiError(0, "Cannot reach the server. Please check your connection."); }
+    if (!response.ok) {
+      const body = await response.json().catch(() => null);
+      throw new ApiError(response.status, body?.error || "Could not create the backup.");
+    }
+    const url = URL.createObjectURL(await response.blob());
+    const link = Object.assign(document.createElement("a"), { href: url, download: `rtr-reservations-from-${from}.csv` });
+    document.body.append(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  },
+  emailBackup: (from: string) => request<{ from: string; count: number; sentTo: string[] }>(`/admin/bookings/backup${search({ from })}`, json("POST", {})),
   tables: (area?: RestaurantArea) => request<RestaurantTable[]>(`/admin/tables${search(area ? { area } : {})}`),
   /** Uploads (or replaces) the one photo of a table; the server converts it to WebP and stores it on Cloudinary. */
   uploadTablePhoto: (id: number, file: File) =>
