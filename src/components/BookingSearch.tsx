@@ -1,10 +1,37 @@
 import { useEffect, useMemo, useState } from "react";
-import { CalendarDays, Clock3, Loader2, Search, Users } from "lucide-react";
+import { CalendarDays, Clock3, Home as HomeIcon, Loader2, Search, Sun, Users } from "lucide-react";
 import { useBookingCopy } from "@/content/bookingCopy";
 import { MAX_ONLINE_GUESTS, normaliseSearch, restaurantNow, slotsOn } from "@/lib/bookingSlots";
 import { cn } from "@/lib/utils";
 
 export interface BookingSearchValue { date: string; time: string; guests: number }
+
+export type Seating = "outside" | "inside";
+
+/** Outside / inside choice shown above the "Find a table" button (home page and booking page). */
+export function SeatingPicker({ value, onChange, className }: { value: Seating; onChange: (value: Seating) => void; className?: string }) {
+  const { t } = useBookingCopy();
+  const options: { value: Seating; label: string; icon: typeof Sun }[] = [
+    { value: "outside", label: t("bookingOutside"), icon: Sun },
+    { value: "inside", label: t("bookingInside"), icon: HomeIcon },
+  ];
+  return (
+    <div className={cn("flex gap-1.5 overflow-x-auto", className)} role="radiogroup" aria-label={t("bookingSeating")}>
+      {options.map(({ value: option, label, icon: Icon }) => (
+        <button
+          key={option}
+          type="button"
+          role="radio"
+          aria-checked={value === option}
+          onClick={() => onChange(option)}
+          className={cn("flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-sm font-medium transition", value === option ? "bg-white text-[#713a2e] shadow-sm" : "text-white/85 hover:bg-white/15")}
+        >
+          <Icon className="h-4 w-4" />{label}
+        </button>
+      ))}
+    </div>
+  );
+}
 
 /** Date / time / guests picker with a "Find a table" button. */
 export function BookingSearch({

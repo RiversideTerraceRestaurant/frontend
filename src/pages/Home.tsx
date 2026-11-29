@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { BookingSearch } from "@/components/BookingSearch";
+import { BookingSearch, SeatingPicker, type Seating } from "@/components/BookingSearch";
 import { useBookingCopy } from "@/content/bookingCopy";
 import {
   ArrowDown,
@@ -48,6 +48,7 @@ export default function Home() {
   const t = homeCopy[language];
   const { t: booking } = useBookingCopy();
   const navigate = useNavigate();
+  const [seating, setSeating] = useState<Seating>("outside");
   const [activeSpace, setActiveSpace] = useState(0);
   const [photo, setPhoto] = useState(0);
   const [carouselPaused, setCarouselPaused] = useState(false);
@@ -182,14 +183,13 @@ export default function Home() {
                 </span>
               ))}
             </h1>
-            <p>{t.heroBody}</p>
             <div className="rtr-hero-booking">
               <p className="rtr-hero-booking-title">{booking("heroBookTitle")}</p>
+              <SeatingPicker className="mb-2" value={seating} onChange={setSeating} />
               <BookingSearch
                 variant="hero"
-                onSubmit={({ date, time, guests }) => navigate(`/booking?${new URLSearchParams({ date, time, guests: String(guests), find: "1" })}`)}
+                onSubmit={({ date, time, guests }) => navigate(`/booking?${new URLSearchParams({ date, time, guests: String(guests), seating, find: "1" })}`)}
               />
-              <p className="rtr-hero-booking-hint">{booking("heroBookHint")}</p>
             </div>
             <Link to="/menu" className="rtr-hero-menu-link">
               {t.discoverMenu}

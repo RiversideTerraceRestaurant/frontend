@@ -1,9 +1,8 @@
 import { Layer, Rect, Stage, Text } from "react-konva";
-import { AlertCircle, CalendarCheck, Camera, CheckCircle2, Clock, ImageIcon, ImageOff, Loader2, RefreshCw, Sun, Home as HomeIcon, Shuffle } from "lucide-react";
+import { AlertCircle, CalendarCheck, Camera, CheckCircle2, ImageIcon, ImageOff, Loader2, RefreshCw } from "lucide-react";
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -14,15 +13,16 @@ import { AREAS, ApiError, publicBookingApi as publicApi } from "@/lib/bookingApi
 import { Booking as BookingResult, RequestOtpResponse, RestaurantArea, RestaurantTable, TableStatus } from "@/types/booking";
 import { useBookingCopy } from "@/content/bookingCopy";
 import { AREA_PHOTOS } from "@/content/areaPhotos";
-import { BookingSearch, type BookingSearchValue } from "@/components/BookingSearch";
-import { MAX_ONLINE_GUESTS, endTimeFor, normaliseSearch, restaurantNow, slotsOn } from "@/lib/bookingSlots";
+import { BookingSearch, SeatingPicker, type BookingSearchValue, type Seating } from "@/components/BookingSearch";
+import { MAX_ONLINE_GUESTS, endTimeFor, normaliseSearch, restaurantNow } from "@/lib/bookingSlots";
 import { cn } from "@/lib/utils";
 import { FIRST_COLUMN_LAST, TERRACE_MAX_GUESTS, addError, canSeatFrom, selectionError, tableNumber, terracePairOf, type RuleError } from "@/lib/tableRules";
 import { useTablePhotos } from "@/components/TablePhotoViewer";
 
+// A table held by an unconfirmed request is shown to guests as booked.
 const statusColor: Record<TableStatus, string> = {
   AVAILABLE: "#2f9e5b",
-  HOLD: "#e3a008",
+  HOLD: "#d64545",
   RESERVED: "#d64545",
   OCCUPIED: "#8a4b2d",
   MAINTENANCE: "#9aa0a6",
@@ -31,14 +31,13 @@ const SELECTED_COLOR = "#2563eb";
 
 const statusLabelKey: Record<TableStatus, string> = {
   AVAILABLE: "statusAvailable",
-  HOLD: "statusHold",
+  HOLD: "statusReserved",
   RESERVED: "statusReserved",
   OCCUPIED: "statusOccupied",
   MAINTENANCE: "statusMaintenance",
 };
 const fill = (text: string, values: Record<string, string | number>) => text.replace(/\{(\w+)\}/g, (match, key: string) => (key in values ? String(values[key]) : match));
 
-type Seating = "any" | "outside" | "inside";
 const isArea = (value: string | null): value is RestaurantArea => AREAS.some((item) => item.value === value);
 
 export default function Booking() {
@@ -46,7 +45,7 @@ export default function Booking() {
   const initialSearch = useMemo(() => normaliseSearch(params.get("date"), params.get("time")), []); // eslint-disable-line react-hooks/exhaustive-deps
   const initialGuests = Math.min(Math.max(Number(params.get("guests")) || 2, 1), MAX_ONLINE_GUESTS);
   const [area, setArea] = useState<RestaurantArea>(isArea(params.get("area")) ? (params.get("area") as RestaurantArea) : "TERRACE");
-  const [seating, setSeating] = useState<Seating>(params.get("seating") === "inside" || params.get("seating") === "outside" ? (params.get("seating") as Seating) : "any");
+  const [seating, setSeating] = useState<Seating>(params.get("seating") === "inside" ? "inside" : "outside");
   const [tables, setTables] = useState<RestaurantTable[]>([]);
   const [selectedTableIds, setSelectedTableIds] = useState<number[]>([]);
   const [loadingTables, setLoadingTables] = useState(false);
@@ -57,8 +56,6 @@ export default function Booking() {
   const [otpSession, setOtpSession] = useState<RequestOtpResponse | null>(null);
   const [otp, setOtp] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const [informationConfirmed, setInformationConfirmed] = useState(false);
-  const [confirmationError, setConfirmationError] = useState(false);
   const [result, setResult] = useState<BookingResult | null>(null);
   const canvasContainerRef = useRef<HTMLDivElement>(null);
   const tablesRequestIdRef = useRef(0);
@@ -72,8 +69,8 @@ export default function Booking() {
 
   const [form, setForm] = useState({
     customerName: "",
-    customerEmail: "",
-    customerPhone: "",
+    /** A WhatsApp number or an email; the code goes to whichever it is. */
+    contact: "",
     numberOfGuests: String(initialGuests),
     bookingDate: initialSearch.date,
     startTime: initialSearch.time,
@@ -242,22 +239,14 @@ export default function Booking() {
     }, { replace: true });
     setFinding(true);
     setFindMessage(null);
-    const order: ("outside" | "inside")[] = seatingChoice === "any" ? ["outside", "inside"] : [seatingChoice];
     try {
-      for (const option of order) {
-        try {
-          const suggestion = await publicApi.suggestBestTable({ seating: option, date: next.date, startTime: next.time, endTime, guests: search.guests });
-          pendingSuggestedIdsRef.current = suggestion.tables.map((table) => table.id);
-          setArea(suggestion.area);
-          setFindMessage({ ok: true, text: `${t("bookingFoundIn")} ${AREAS.find((item) => item.value === suggestion.area)?.label}: ${suggestion.tables.map((table) => table.tableNumber).join(", ")}` });
-          return;
-        } catch (error) {
-          if (!(error instanceof ApiError) || error.status !== 404) throw error;
-        }
-      }
-      setFindMessage({ ok: false, text: t("bookingNoneFound") });
+      const suggestion = await publicApi.suggestBestTable({ seating: seatingChoice, date: next.date, startTime: next.time, endTime, guests: search.guests });
+      pendingSuggestedIdsRef.current = suggestion.tables.map((table) => table.id);
+      setArea(suggestion.area);
+      setFindMessage({ ok: true, text: `${t("bookingFoundIn")} ${AREAS.find((item) => item.value === suggestion.area)?.label}: ${suggestion.tables.map((table) => table.tableNumber).join(", ")}` });
     } catch (error) {
-      setFindMessage({ ok: false, text: error instanceof Error ? error.message : t("bookingTryAgain") });
+      const none = error instanceof ApiError && error.status === 404;
+      setFindMessage({ ok: false, text: none ? t("bookingNoneFound") : error instanceof Error ? error.message : t("bookingTryAgain") });
     } finally {
       setFinding(false);
     }
@@ -270,8 +259,7 @@ export default function Booking() {
 
   const validate = () => {
     if (!form.customerName.trim()) return `${t("bookingCustomerName")} ${t("bookingRequired")}`;
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.customerEmail)) return t("bookingEmailInvalid");
-    if (!/^[0-9+\-\s()]{8,20}$/.test(form.customerPhone)) return t("bookingPhoneInvalid");
+    if (!contactDetails(form.contact)) return t("bookingContactInvalid");
     if (guestCount <= 0) return t("bookingGuestInvalid");
     if (guestCount > MAX_ONLINE_GUESTS) return t("bookingLargeParty");
     const now = restaurantNow();
@@ -325,38 +313,8 @@ export default function Booking() {
     toast({ title: `${t("bookingSelectionReset")} ${table.tableNumber}`, description: t(reason) });
   };
 
-  /** Only the start can change; the table is held for 2 hours from it. */
-  const setStartTime = (value: string) => {
-    setForm((current) => ({ ...current, startTime: value, endTime: endTimeFor(value) }));
-    setParams((current) => {
-      const updated = new URLSearchParams(current);
-      updated.set("time", value);
-      return updated;
-    }, { replace: true });
-  };
-
-  const setGuests = (value: number) => {
-    setForm((current) => ({ ...current, numberOfGuests: String(value) }));
-    setParams((current) => {
-      const updated = new URLSearchParams(current);
-      updated.set("guests", String(value));
-      return updated;
-    }, { replace: true });
-    // Keep a selection that is still valid or just needs more tables; otherwise choose again.
-    const problem = selectedTables.length ? selectionError(area, selectedTables, value) : null;
-    if (problem && problem !== "bookingCapacityTooSmall") {
-      setSelectedTableIds([]);
-      toast({ title: t("bookingGuestsChanged"), description: t(problem) });
-    }
-  };
-
   const submitBooking = async (event: FormEvent) => {
     event.preventDefault();
-    if (!informationConfirmed) {
-      setConfirmationError(true);
-      toast({ title: t("bookingFormIncomplete"), description: t("bookingConfirmationRequired"), variant: "destructive" });
-      return;
-    }
     const message = validate();
     if (message) {
       toast({ title: t("bookingFormIncomplete"), description: message, variant: "destructive" });
@@ -366,8 +324,7 @@ export default function Booking() {
     try {
       const response = await publicApi.requestOtp({
         customerName: form.customerName,
-        customerEmail: form.customerEmail,
-        customerPhone: form.customerPhone,
+        ...contactDetails(form.contact),
         numberOfGuests: Number(form.numberOfGuests),
         bookingDate: form.bookingDate,
         startTime: form.startTime,
@@ -378,7 +335,7 @@ export default function Booking() {
       });
       setOtpSession(response);
       setOtp("");
-      toast({ title: t("bookingOtpSent"), description: t("bookingOtpSentDescription") });
+      toast({ title: t("bookingOtpSent"), description: t(response.channel === "whatsapp" ? "bookingOtpSentWhatsApp" : "bookingOtpSentDescription") });
     } catch (error) {
       if (error instanceof ApiError && error.code === "TABLE_NOT_AVAILABLE") await loadTables();
       toast({ title: t("bookingCannotRequestOtp"), description: error instanceof Error ? error.message : t("bookingTryAnotherTable"), variant: "destructive" });
@@ -410,20 +367,12 @@ export default function Booking() {
       const response = await publicApi.resendOtp(otpSession.verificationId);
       setOtpSession(response);
       setOtp("");
-      toast({ title: t("bookingOtpSent"), description: t("bookingOtpSentDescription") });
+      toast({ title: t("bookingOtpSent"), description: t(response.channel === "whatsapp" ? "bookingOtpSentWhatsApp" : "bookingOtpSentDescription") });
     } catch (error) {
       toast({ title: t("bookingCannotRequestOtp"), description: error instanceof Error ? error.message : t("bookingTryAgain"), variant: "destructive" });
     }
   };
 
-  const seatingOptions: { value: Seating; label: string; icon: typeof Sun }[] = [
-    { value: "any", label: t("seatingAny"), icon: Shuffle },
-    { value: "outside", label: t("bookingOutside"), icon: Sun },
-    { value: "inside", label: t("bookingInside"), icon: HomeIcon },
-  ];
-  const selectionLabel = selectedTables.length
-    ? `${selectedTables.map((table) => table.tableNumber).join(", ")} · ${selectedCapacity} ${t("bookingSeats")}`
-    : t("bookingChooseTables");
 
   return (
     <div className="min-h-screen bg-[#faf5ec] text-[#2b1d17]">
@@ -431,30 +380,15 @@ export default function Booking() {
         <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[#f6d9a8]/15 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-32 -left-16 h-72 w-72 rounded-full bg-[#2f9e5b]/15 blur-3xl" />
         <div className="relative mx-auto max-w-6xl px-4 pb-6 pt-7 sm:px-6 sm:pb-8 sm:pt-10">
-          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#f6d9a8]">{t("bookingEyebrow")}</p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">{t("bookingTitle")}</h1>
-          <p className="mt-2 max-w-xl text-sm text-white/80">{t("heroBookHint")}</p>
+          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t("bookingTitle")}</h1>
           <div className="mt-5 rounded-3xl bg-white/10 p-2 ring-1 ring-white/20 backdrop-blur">
+            <SeatingPicker className="mb-2 px-1 pt-1" value={seating} onChange={setSeating} />
             <BookingSearch
               variant="hero"
               busy={finding}
               value={{ date: form.bookingDate, time: form.startTime, guests: guestCount }}
               onSubmit={(value) => void findBest(value)}
             />
-            <div className="mt-2 flex gap-1.5 overflow-x-auto px-1 pb-1" role="radiogroup" aria-label={t("bookingSeating")}>
-              {seatingOptions.map(({ value, label, icon: Icon }) => (
-                <button
-                  key={value}
-                  type="button"
-                  role="radio"
-                  aria-checked={seating === value}
-                  onClick={() => setSeating(value)}
-                  className={cn("flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-sm font-medium transition", seating === value ? "bg-white text-[#713a2e] shadow-sm" : "text-white/85 hover:bg-white/15")}
-                >
-                  <Icon className="h-4 w-4" />{label}
-                </button>
-              ))}
-            </div>
           </div>
           {(findMessage || adjusted) && (
             <p role="status" className={cn("mt-3 flex items-start gap-2 rounded-2xl px-3 py-2 text-sm", findMessage?.ok ? "bg-emerald-500/25 text-emerald-50" : "bg-white/15 text-white")}>
@@ -471,7 +405,7 @@ export default function Booking() {
             <div className="mb-3 flex items-center justify-between gap-2">
               <h2 id="tables-heading" className="flex items-center gap-2 text-base font-semibold">
                 <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#713a2e] text-xs text-white">1</span>
-                {t("bookingStepTable")}
+                {t("bookingYourTable")}
               </h2>
               <div className="flex gap-1">
                 <Button type="button" variant="ghost" size="sm" className="h-9 rounded-full px-3" onClick={() => setShowPhotos(true)} aria-label={t("bookingAreaPhotos")}>
@@ -501,27 +435,11 @@ export default function Booking() {
               ))}
             </div>
 
-            <div
-              role="status"
-              className={cn(
-                "mb-3 rounded-2xl border px-3 py-2 text-sm",
-                terraceTooLarge || (selectionProblem && selectionProblem !== "bookingCapacityTooSmall") ? "border-red-200 bg-red-50 text-red-800"
-                  : selectionComplete ? "border-emerald-200 bg-emerald-50 text-emerald-900" : "border-[#eadcc8] bg-[#fdf9f3] text-[#5b3a2e]",
-              )}
-            >
-              <p className="font-semibold">
-                {area === "TERRACE" && !terraceTooLarge
-                  ? fill(t(guestCount <= 2 ? "bookingTerraceNeedTwo" : "bookingTerraceNeedPair"), { guests: guestCount })
-                  : fill(t("bookingNeedSeats"), { guests: guestCount, tables: guestCount <= 2 ? 1 : `1–${Math.min(3, Math.ceil(guestCount / 2))}` })}
+            {(terraceTooLarge || (selectionProblem && selectionProblem !== "bookingCapacityTooSmall")) && (
+              <p role="alert" className="mb-3 rounded-2xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
+                {terraceTooLarge ? t("bookingTerraceMax") : t(selectionProblem as RuleError)}
               </p>
-              <p className="mt-0.5 text-xs opacity-90">
-                {terraceTooLarge ? t("bookingTerraceMax")
-                  : selectionProblem && selectionProblem !== "bookingCapacityTooSmall" ? t(selectionProblem)
-                  : selectionComplete ? `${fill(t("bookingSeatsProgress"), { selected: selectedCapacity, guests: guestCount })} · ${t("bookingSelectionComplete")}`
-                  : selectedTables.length ? `${fill(t("bookingSeatsProgress"), { selected: selectedCapacity, guests: guestCount })} · ${t("bookingAddNeighbour")}`
-                  : t("bookingChooseTables")}
-              </p>
-            </div>
+            )}
 
             <div className="relative w-full min-w-0 overflow-hidden rounded-2xl border border-[#f0e4d4] bg-[#fdf9f3]">
               <div ref={canvasContainerRef} className="table-map-touch block w-full min-w-0 overflow-hidden">
@@ -592,7 +510,7 @@ export default function Booking() {
             </div>
 
             <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1.5 text-xs text-[#6b5146]">
-              {(["AVAILABLE", "HOLD", "RESERVED"] as TableStatus[]).map((status) => (
+              {(["AVAILABLE", "RESERVED"] as TableStatus[]).map((status) => (
                 <span key={status} className="inline-flex items-center gap-1.5">
                   <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: statusColor[status] }} />
                   {t(statusLabelKey[status])}
@@ -635,70 +553,19 @@ export default function Booking() {
               {t("bookingStepDetails")}
             </h2>
 
-            <div className={cn("mb-4 rounded-2xl border px-4 py-3 text-sm", selectedTables.length ? "border-blue-200 bg-blue-50 text-blue-900" : "border-dashed border-[#e2cdb4] bg-[#fdf9f3] text-[#7a5a4c]")}>
-              <p className="font-semibold">{selectionLabel}</p>
-              <p className="mt-0.5 text-xs opacity-80">{AREAS.find((item) => item.value === area)?.label} · {form.bookingDate} · {form.startTime}–{form.endTime} · {guestCount} {t("bookingGuestLabel")}</p>
-              {selectionProblem && <p className="mt-1 text-xs font-medium text-red-600">{selectionProblem === "bookingCapacityTooSmall" ? t("bookingNotEnoughSeats") : t(selectionProblem)}</p>}
-            </div>
-
             <div className="grid gap-3.5">
               <Field label={t("bookingCustomerName")} id="customerName" autoComplete="name" placeholder="Nguyen Van A" value={form.customerName} onChange={(value) => setForm({ ...form, customerName: value })} />
-              <div className="grid gap-3.5 sm:grid-cols-2">
-                <Field label={t("bookingEmail")} id="customerEmail" type="email" autoComplete="email" inputMode="email" placeholder="name@example.com" value={form.customerEmail} onChange={(value) => setForm({ ...form, customerEmail: value })} />
-                <Field label={t("bookingPhone")} id="customerPhone" type="tel" autoComplete="tel" inputMode="tel" placeholder="0912 345 678" value={form.customerPhone} onChange={(value) => setForm({ ...form, customerPhone: value })} />
+              <div>
+                <Field label={t("bookingContact")} id="customerContact" autoComplete="email" placeholder="+84 912 345 678 / name@example.com" value={form.contact} onChange={(value) => setForm({ ...form, contact: value })} />
+                <p className="mt-1.5 text-xs text-[#7a5a4c]">{t("bookingContactHint")}</p>
               </div>
-              <div className="grid grid-cols-2 gap-3.5">
-                <div>
-                  <Label htmlFor="numberOfGuests">{t("bookingGuests")} <RequiredMark /></Label>
-                  <select
-                    id="numberOfGuests"
-                    value={String(Math.min(Math.max(guestCount, 1), MAX_ONLINE_GUESTS))}
-                    onChange={(event) => setGuests(Number(event.target.value))}
-                    className="mt-1.5 h-12 w-full rounded-xl border border-input bg-background px-3 text-base"
-                  >
-                    {Array.from({ length: MAX_ONLINE_GUESTS }, (_, index) => index + 1).map((count) => <option key={count} value={count}>{count}</option>)}
-                  </select>
-                </div>
-                <div>
-                  <Label htmlFor="startTime">{t("bookingStartTime")} <RequiredMark /></Label>
-                  <select
-                    id="startTime"
-                    value={form.startTime}
-                    onChange={(event) => setStartTime(event.target.value)}
-                    className="mt-1.5 h-12 w-full rounded-xl border border-input bg-background px-3 text-base"
-                  >
-                    {(slotsOn(form.bookingDate).includes(form.startTime) ? slotsOn(form.bookingDate) : [form.startTime, ...slotsOn(form.bookingDate)]).map((slot) => <option key={slot} value={slot}>{slot}</option>)}
-                  </select>
-                </div>
-              </div>
-              <p className="-mt-1.5 flex items-center gap-1.5 text-xs text-[#7a5a4c]">
-                <Clock className="h-3.5 w-3.5 shrink-0" />{t("bookingSeatedUntil").replace("{end}", form.endTime)}
-              </p>
               <div>
                 <Label htmlFor="note">{t("bookingNotes")}</Label>
                 <Textarea className="mt-1.5 rounded-xl text-base" id="note" value={form.note} onChange={(event) => setForm({ ...form, note: event.target.value })} placeholder={t("bookingOptional")} />
               </div>
-              <div className="space-y-1.5 rounded-2xl bg-amber-50 px-3 py-2.5 text-xs leading-5 text-amber-900">
-                <p className="flex gap-2 font-medium"><Clock className="mt-0.5 h-3.5 w-3.5 shrink-0" />{t("bookingNoShowNotice")}</p>
-                <p className="pl-[22px]">{t("bookingLargeParty")}</p>
-              </div>
-              <div className={cn("flex items-start gap-3 rounded-2xl border p-3 transition-colors", confirmationError ? "border-destructive bg-destructive/5 ring-1 ring-destructive" : "border-[#eadcc8]")}>
-                <Checkbox
-                  id="informationConfirmed"
-                  checked={informationConfirmed}
-                  aria-invalid={confirmationError}
-                  onCheckedChange={(checked) => {
-                    setInformationConfirmed(checked === true);
-                    if (checked === true) setConfirmationError(false);
-                  }}
-                />
-                <Label htmlFor="informationConfirmed" className={cn("cursor-pointer text-sm leading-5", confirmationError && "text-destructive")}>
-                  {t("bookingConfirmationLabel")} <RequiredMark />
-                </Label>
-              </div>
               <Button type="submit" disabled={submitting || !selectionComplete || terraceTooLarge} className="h-12 rounded-2xl bg-[#c0392b] text-base font-semibold text-white shadow-lg shadow-[#c0392b]/25 hover:bg-[#a93226]">
                 {submitting ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : <CalendarCheck className="mr-2 h-5 w-5" />}
-                {t("bookingContinue")}
+                {t("bookingContinueShort")}
               </Button>
             </div>
           </form>
@@ -728,8 +595,8 @@ export default function Booking() {
 
       <Dialog open={Boolean(otpSession)} onOpenChange={(open) => !open && setOtpSession(null)}>
         <DialogContent className="rounded-3xl">
-          <DialogHeader><DialogTitle>{t("bookingVerifyEmail")}</DialogTitle></DialogHeader>
-          <p className="text-sm text-muted-foreground">{t("bookingOtpInstruction")} <strong>{otpSession?.email}</strong>. {t("bookingOtpExpires")}</p>
+          <DialogHeader><DialogTitle>{t(otpSession?.channel === "whatsapp" ? "bookingVerifyCode" : "bookingVerifyEmail")}</DialogTitle></DialogHeader>
+          <p className="text-sm text-muted-foreground">{t("bookingOtpInstruction")} <strong>{otpSession?.destination ?? otpSession?.email}</strong>{otpSession?.channel === "whatsapp" ? " (WhatsApp)" : ""}. {t("bookingOtpExpires")}</p>
           <div>
             <Label htmlFor="bookingOtp">OTP <RequiredMark /></Label>
             <Input id="bookingOtp" className="mt-1.5 h-14 rounded-2xl text-center text-2xl font-bold tracking-[0.5em]" value={otp} onChange={(event) => setOtp(event.target.value.replace(/\D/g, "").slice(0, 6))} inputMode="numeric" autoComplete="one-time-code" maxLength={6} placeholder="••••••" required />
@@ -756,7 +623,7 @@ export default function Booking() {
               <p><strong>{t("bookingDateTime")}:</strong> {result.bookingDate} {result.startTime} – {result.endTime}</p>
               <p><strong>{t("bookingGuests")}:</strong> {result.numberOfGuests}</p>
               <p><strong>{t("bookingStatus")}:</strong> {t("bookingPendingApproval")}</p>
-              <p className="pt-2 text-muted-foreground">{t("bookingCheckEmail")}</p>
+              <p className="pt-2 text-muted-foreground">{t(result.customerEmail && !result.customerEmail.endsWith(".local") ? "bookingCheckEmail" : "bookingCheckWhatsApp")}</p>
             </div>
           )}
           {result && result.tables.length > 0 && (
@@ -782,15 +649,18 @@ export default function Booking() {
               </span>
             </button>
           )}
-          {result && (
-            <p className="flex gap-2 rounded-2xl bg-amber-50 px-3 py-2.5 text-xs font-medium leading-5 text-amber-900">
-              <Clock className="mt-0.5 h-3.5 w-3.5 shrink-0" />{t("bookingNoShowNotice")}
-            </p>
-          )}
         </DialogContent>
       </Dialog>
     </div>
   );
+}
+
+/** Reads the one contact box: an email, or a WhatsApp number. */
+function contactDetails(value: string): { customerEmail: string } | { customerPhone: string } | null {
+  const text = value.trim();
+  if (text.includes("@")) return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text) ? { customerEmail: text } : null;
+  const digits = text.replace(/\D/g, "");
+  return /^[0-9+\-\s().]+$/.test(text) && digits.length >= 8 && digits.length <= 15 ? { customerPhone: text } : null;
 }
 
 function Field({

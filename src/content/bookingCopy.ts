@@ -900,6 +900,14 @@ Object.assign(copy.en, {
   navDashboard: "Dashboard",
   navLogout: "Logout",
   bookingEndTime: "Until",
+  bookingYourTable: "This is your table",
+  bookingContact: "WhatsApp or email",
+  bookingContactHint: "Enter one. With WhatsApp, the code is sent there.",
+  bookingContactInvalid: "Enter a valid WhatsApp number or email.",
+  bookingSendCode: "Send code",
+  bookingVerifyCode: "Enter your code",
+  bookingOtpSentWhatsApp: "Check WhatsApp for your verification code.",
+  bookingCheckWhatsApp: "The restaurant will contact you on WhatsApp about this booking.",
 });
 Object.assign(copy.vi, {
   navHome: "Trang chủ",
@@ -925,6 +933,14 @@ Object.assign(copy.vi, {
   navDashboard: "Quản trị",
   navLogout: "Đăng xuất",
   bookingEndTime: "Đến",
+  bookingYourTable: "Đây là bàn của bạn",
+  bookingContact: "WhatsApp hoặc email",
+  bookingContactHint: "Nhập một trong hai. Nhập WhatsApp thì mã sẽ gửi qua WhatsApp.",
+  bookingContactInvalid: "Vui lòng nhập số WhatsApp hoặc email hợp lệ.",
+  bookingSendCode: "Gửi mã",
+  bookingVerifyCode: "Nhập mã xác minh",
+  bookingOtpSentWhatsApp: "Kiểm tra WhatsApp để lấy mã xác minh.",
+  bookingCheckWhatsApp: "Nhà hàng sẽ liên hệ bạn qua WhatsApp về đơn đặt bàn này.",
 });
 Object.assign(copy.ko, {
   navHome: "홈",

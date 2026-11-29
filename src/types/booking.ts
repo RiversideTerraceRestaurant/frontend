@@ -52,8 +52,9 @@ export interface Booking {
 
 export interface RequestOtpPayload {
   customerName: string;
-  customerPhone: string;
-  customerEmail: string;
+  /** One of the two: a WhatsApp number (code sent by WhatsApp) or an email. */
+  customerPhone?: string;
+  customerEmail?: string;
   bookingDate: string;
   startTime: string;
   endTime: string;
@@ -66,7 +67,10 @@ export interface RequestOtpPayload {
 export interface RequestOtpResponse {
   bookingId: number;
   verificationId: string;
-  email: string;
+  channel?: "whatsapp" | "email";
+  /** The WhatsApp number or email the code went to. */
+  destination?: string;
+  email: string | null;
   expiresAt: string;
 }
 
