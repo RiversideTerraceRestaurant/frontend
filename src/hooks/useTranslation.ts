@@ -10,6 +10,9 @@ export interface Translations {
   description_es: string;
   description_fr: string;
   description_it: string;
+  description_th: string;
+  description_ms: string;
+  description_id: string;
 }
 
 interface BatchTranslationsResponse {

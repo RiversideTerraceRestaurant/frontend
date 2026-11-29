@@ -27,8 +27,9 @@ const DIRECTION_STYLE: Record<WhatsAppEvent["direction"], string> = {
   out: "bg-emerald-50 text-emerald-900",
   status: "bg-blue-50 text-blue-900",
   error: "bg-red-50 text-red-800",
+  rating: "bg-amber-50 text-amber-900",
 };
-const DIRECTION_LABEL: Record<WhatsAppEvent["direction"], string> = { in: "Guest", out: "RTR AI", status: "Status", error: "Error" };
+const DIRECTION_LABEL: Record<WhatsAppEvent["direction"], string> = { in: "Guest", out: "RTR AI", status: "Status", error: "Error", rating: "Rating" };
 
 /** /wa/test: admin console to set up and try RTR AI on WhatsApp (Cloud API webhook + LLM replies). */
 export default function WhatsAppTestPage() {
@@ -45,7 +46,8 @@ export default function WhatsAppTestPage() {
   const [text, setText] = useState("");
   const [template, setTemplate] = useState("hello_world");
   const [templateLanguage, setTemplateLanguage] = useState("en_US");
-  const [sending, setSending] = useState<"" | "text" | "template">("");
+  const [sending, setSending] = useState<"" | "text" | "template" | "rating">("");
+  const [ratingLanguage, setRatingLanguage] = useState<"en" | "vi">("vi");
 
   const refresh = useCallback(async () => {
     try {
@@ -87,6 +89,20 @@ export default function WhatsAppTestPage() {
       const result = kind === "text" ? await whatsappApi.sendText(to, text) : await whatsappApi.sendTemplate(to, template, templateLanguage);
       toast({ title: "Sent to WhatsApp", description: result.messageId || undefined });
       if (kind === "text") setText("");
+    } catch (error) {
+      toast({ title: "WhatsApp did not accept the message", description: errorText(error), variant: "destructive" });
+    } finally {
+      setSending("");
+      void refresh();
+    }
+  };
+
+  const askRating = async () => {
+    if (!to.trim()) return toast({ title: "Enter a phone number", variant: "destructive" });
+    setSending("rating");
+    try {
+      const result = await whatsappApi.askRating(to, ratingLanguage);
+      toast({ title: "Rating request sent", description: result.messageId || undefined });
     } catch (error) {
       toast({ title: "WhatsApp did not accept the message", description: errorText(error), variant: "destructive" });
     } finally {
@@ -195,6 +211,16 @@ export default function WhatsAppTestPage() {
                 {sending === "text" && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Send
               </Button>
             </div>
+            <div className="mt-3 flex items-center gap-2 border-t border-[#f0e4d4] pt-3">
+              <p className="flex-1 text-xs text-[#7a5a4c]">Ask for a 1–5 ⭐ rating. Each score opens its own list of reasons. Only within 24 hours of the guest's last message.</p>
+              <select value={ratingLanguage} onChange={(event) => setRatingLanguage(event.target.value as "en" | "vi")} className="h-9 rounded-full border border-input bg-background px-3 text-sm" aria-label="Rating language">
+                <option value="vi">Tiếng Việt</option>
+                <option value="en">English</option>
+              </select>
+              <Button type="button" variant="outline" className="shrink-0 rounded-full" disabled={!status?.canSend || sending !== ""} onClick={() => void askRating()}>
+                {sending === "rating" && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Ask for rating
+              </Button>
+            </div>
           </section>
         </div>
 
@@ -225,6 +251,9 @@ export default function WhatsAppTestPage() {
                     {event.status && <span className="rounded-full bg-white/70 px-1.5">{event.status}</span>}
                     {typeof event.durationMs === "number" && <span>{(event.durationMs / 1000).toFixed(1)} s</span>}
                   </div>
+                  {event.direction === "rating" && (
+                    <p className="text-sm font-semibold">{"⭐".repeat(event.stars ?? 0)}{event.reason ? ` · ${event.reason}` : ""}</p>
+                  )}
                   {event.text && <p className="whitespace-pre-wrap text-sm">{event.text}</p>}
                   {event.error && <p className="mt-0.5 text-xs font-medium text-red-700">{event.error}</p>}
                 </li>

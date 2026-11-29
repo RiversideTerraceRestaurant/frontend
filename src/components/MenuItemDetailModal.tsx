@@ -39,6 +39,9 @@ export const MenuItemDetailModal = ({ item, onClose }: MenuItemDetailModalProps)
       es: item.description_es,
       fr: item.description_fr,
       it: item.description_it,
+      th: item.description_th,
+      ms: item.description_ms,
+      id: item.description_id,
     };
     return descriptionMap[language] || item.description;
   };

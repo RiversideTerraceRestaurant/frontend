@@ -18,6 +18,9 @@ const languageFlags: Record<Language, string> = {
   es: "🇪🇸",
   fr: "🇫🇷",
   it: "🇮🇹",
+  th: "🇹🇭",
+  ms: "🇲🇾",
+  id: "🇮🇩",
 };
 
 export const LanguageSelector = () => {

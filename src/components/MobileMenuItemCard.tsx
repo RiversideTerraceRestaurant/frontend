@@ -20,6 +20,9 @@ const descriptionKeyMap: Record<Language, keyof MenuItem> = {
   es: "description_es",
   fr: "description_fr",
   it: "description_it",
+  th: "description_th",
+  ms: "description_ms",
+  id: "description_id",
 };
 
 export const MobileMenuItemCard = ({ item, onClick }: MobileMenuItemCardProps) => {

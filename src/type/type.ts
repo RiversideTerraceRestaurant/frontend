@@ -11,6 +11,9 @@ export interface MenuItem {
     description_es: string | null;
     description_fr: string | null;
     description_it: string | null;
+    description_th: string | null;
+    description_ms: string | null;
+    description_id: string | null;
     price: number;
     vat: number;
     category_id: string | null;

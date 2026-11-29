@@ -17,7 +17,7 @@ export interface WhatsAppStatus {
 export interface WhatsAppEvent {
   id: string;
   at: string;
-  direction: "in" | "out" | "status" | "error";
+  direction: "in" | "out" | "status" | "error" | "rating";
   phone?: string | null;
   name?: string | null;
   text?: string | null;
@@ -28,6 +28,9 @@ export interface WhatsAppEvent {
   messageId?: string | null;
   error?: string | null;
   durationMs?: number;
+  /** Rating events: the score and the reason code the guest picked. */
+  stars?: number;
+  reason?: string | null;
 }
 
 export interface SimulateResult { reply: string; mode?: string; sent: boolean; error?: string }
@@ -40,4 +43,6 @@ export const whatsappApi = {
   simulate: (from: string, text: string, send: boolean) => request<SimulateResult>("/admin/wa/simulate", json("POST", { from, text, send })),
   sendText: (to: string, text: string) => request<SendResult>("/admin/wa/send", json("POST", { to, text })),
   sendTemplate: (to: string, template: string, language: string) => request<SendResult>("/admin/wa/send", json("POST", { to, template, language })),
+  /** Sends the 1–5 star rating list (works only within 24 hours of the guest's last message). */
+  askRating: (to: string, language: "en" | "vi") => request<SendResult>("/admin/wa/rating", json("POST", { to, language })),
 };

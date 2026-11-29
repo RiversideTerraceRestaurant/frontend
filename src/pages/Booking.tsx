@@ -13,7 +13,7 @@ import { AREAS, ApiError, publicBookingApi as publicApi } from "@/lib/bookingApi
 import { Booking as BookingResult, RequestOtpResponse, RestaurantArea, RestaurantTable, TableStatus } from "@/types/booking";
 import { useBookingCopy } from "@/content/bookingCopy";
 import { AREA_PHOTOS } from "@/content/areaPhotos";
-import { BookingSearch, SeatingPicker, type BookingSearchValue, type Seating } from "@/components/BookingSearch";
+import { BookingSearch, type BookingSearchValue } from "@/components/BookingSearch";
 import { MAX_ONLINE_GUESTS, endTimeFor, normaliseSearch, restaurantNow } from "@/lib/bookingSlots";
 import { cn } from "@/lib/utils";
 import { FIRST_COLUMN_LAST, TERRACE_MAX_GUESTS, addError, canSeatFrom, selectionError, tableNumber, terracePairOf, type RuleError } from "@/lib/tableRules";
@@ -38,6 +38,8 @@ const statusLabelKey: Record<TableStatus, string> = {
 };
 const fill = (text: string, values: Record<string, string | number>) => text.replace(/\{(\w+)\}/g, (match, key: string) => (key in values ? String(values[key]) : match));
 
+/** Where each area is: Terrace on the rooftop, then the indoor rooms down to the 1st floor. */
+const AREA_FLOOR_KEY: Record<RestaurantArea, string> = { TERRACE: "floorRooftop", ROMA: "floor3", VERONA: "floor2", SORRENTO: "floor1" };
 const isArea = (value: string | null): value is RestaurantArea => AREAS.some((item) => item.value === value);
 
 export default function Booking() {
@@ -45,7 +47,6 @@ export default function Booking() {
   const initialSearch = useMemo(() => normaliseSearch(params.get("date"), params.get("time")), []); // eslint-disable-line react-hooks/exhaustive-deps
   const initialGuests = Math.min(Math.max(Number(params.get("guests")) || 2, 1), MAX_ONLINE_GUESTS);
   const [area, setArea] = useState<RestaurantArea>(isArea(params.get("area")) ? (params.get("area") as RestaurantArea) : "TERRACE");
-  const [seating, setSeating] = useState<Seating>(params.get("seating") === "inside" ? "inside" : "outside");
   const [tables, setTables] = useState<RestaurantTable[]>([]);
   const [selectedTableIds, setSelectedTableIds] = useState<number[]>([]);
   const [loadingTables, setLoadingTables] = useState(false);
@@ -179,7 +180,7 @@ export default function Booking() {
   useEffect(() => {
     const preset = (params.get("tables") || "").split(",").map(Number).filter(Boolean);
     if (preset.length) pendingSuggestedIdsRef.current = preset;
-    else if (params.get("find") === "1") void findBest({ date: form.bookingDate, time: form.startTime, guests: guestCount }, seating);
+    else if (params.get("find") === "1") void findBest({ date: form.bookingDate, time: form.startTime, guests: guestCount });
     if (params.has("find") || params.has("tables")) {
       const next = new URLSearchParams(params);
       next.delete("find");
@@ -225,7 +226,7 @@ export default function Booking() {
   };
 
   /** Search button: apply the date/time/party size and pick the best tables for the chosen seating. */
-  const findBest = async (search: BookingSearchValue, seatingChoice: Seating = seating) => {
+  const findBest = async (search: BookingSearchValue) => {
     const next = normaliseSearch(search.date, search.time);
     const endTime = endTimeFor(next.time);
     setForm((current) => ({ ...current, bookingDate: next.date, startTime: next.time, endTime, numberOfGuests: String(search.guests) }));
@@ -240,13 +241,21 @@ export default function Booking() {
     setFinding(true);
     setFindMessage(null);
     try {
-      const suggestion = await publicApi.suggestBestTable({ seating: seatingChoice, date: next.date, startTime: next.time, endTime, guests: search.guests });
-      pendingSuggestedIdsRef.current = suggestion.tables.map((table) => table.id);
-      setArea(suggestion.area);
-      setFindMessage({ ok: true, text: `${t("bookingFoundIn")} ${AREAS.find((item) => item.value === suggestion.area)?.label}: ${suggestion.tables.map((table) => table.tableNumber).join(", ")}` });
+      // No seating choice: the rooftop terrace first, then the indoor floors.
+      for (const seating of ["outside", "inside"] as const) {
+        try {
+          const suggestion = await publicApi.suggestBestTable({ seating, date: next.date, startTime: next.time, endTime, guests: search.guests });
+          pendingSuggestedIdsRef.current = suggestion.tables.map((table) => table.id);
+          setArea(suggestion.area);
+          setFindMessage({ ok: true, text: `${t("bookingFoundIn")} ${AREAS.find((item) => item.value === suggestion.area)?.label}: ${suggestion.tables.map((table) => table.tableNumber).join(", ")}` });
+          return;
+        } catch (error) {
+          if (!(error instanceof ApiError) || error.status !== 404) throw error;
+        }
+      }
+      setFindMessage({ ok: false, text: t("bookingNoneFound") });
     } catch (error) {
-      const none = error instanceof ApiError && error.status === 404;
-      setFindMessage({ ok: false, text: none ? t("bookingNoneFound") : error instanceof Error ? error.message : t("bookingTryAgain") });
+      setFindMessage({ ok: false, text: error instanceof Error ? error.message : t("bookingTryAgain") });
     } finally {
       setFinding(false);
     }
@@ -382,7 +391,6 @@ export default function Booking() {
         <div className="relative mx-auto max-w-6xl px-4 pb-6 pt-7 sm:px-6 sm:pb-8 sm:pt-10">
           <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t("bookingTitle")}</h1>
           <div className="mt-5 rounded-3xl bg-white/10 p-2 ring-1 ring-white/20 backdrop-blur">
-            <SeatingPicker className="mb-2 px-1 pt-1" value={seating} onChange={setSeating} />
             <BookingSearch
               variant="hero"
               busy={finding}
@@ -426,11 +434,12 @@ export default function Booking() {
                   aria-selected={area === item.value}
                   onClick={() => setArea(item.value)}
                   className={cn(
-                    "h-10 shrink-0 rounded-full border px-4 text-sm font-semibold transition",
+                    "flex min-h-11 shrink-0 flex-col items-center justify-center rounded-2xl border px-4 py-1 leading-tight transition",
                     area === item.value ? "border-[#713a2e] bg-[#713a2e] text-white shadow-sm" : "border-[#eadcc8] bg-[#fdf9f3] text-[#5b3a2e] hover:border-[#c9a98c]",
                   )}
                 >
-                  {item.label}
+                  <span className="text-sm font-semibold">{item.label}</span>
+                  <span className={cn("text-[11px] font-medium", area === item.value ? "text-white/75" : "text-[#9a7a66]")}>{t(AREA_FLOOR_KEY[item.value])}</span>
                 </button>
               ))}
             </div>
@@ -555,10 +564,7 @@ export default function Booking() {
 
             <div className="grid gap-3.5">
               <Field label={t("bookingCustomerName")} id="customerName" autoComplete="name" placeholder="Nguyen Van A" value={form.customerName} onChange={(value) => setForm({ ...form, customerName: value })} />
-              <div>
-                <Field label={t("bookingContact")} id="customerContact" autoComplete="email" placeholder="+84 912 345 678 / name@example.com" value={form.contact} onChange={(value) => setForm({ ...form, contact: value })} />
-                <p className="mt-1.5 text-xs text-[#7a5a4c]">{t("bookingContactHint")}</p>
-              </div>
+              <Field label={t("bookingContact")} id="customerContact" autoComplete="email" placeholder="+84 912 345 678 / name@example.com" value={form.contact} onChange={(value) => setForm({ ...form, contact: value })} />
               <div>
                 <Label htmlFor="note">{t("bookingNotes")}</Label>
                 <Textarea className="mt-1.5 rounded-xl text-base" id="note" value={form.note} onChange={(event) => setForm({ ...form, note: event.target.value })} placeholder={t("bookingOptional")} />

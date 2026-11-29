@@ -34,6 +34,9 @@ const LANGUAGE_LABELS: Record<string, string> = {
   description_es: "Spanish",
   description_fr: "French",
   description_it: "Italian",
+  description_th: "Thai",
+  description_ms: "Malay",
+  description_id: "Indonesian",
 };
 
 export const AdminMenuForm = ({ editingItem, onClose, categories }: AdminMenuFormProps) => {
@@ -62,6 +65,9 @@ export const AdminMenuForm = ({ editingItem, onClose, categories }: AdminMenuFor
     description_es: "",
     description_fr: "",
     description_it: "",
+    description_th: "",
+    description_ms: "",
+    description_id: "",
   });
 
   useEffect(() => {
@@ -83,6 +89,9 @@ export const AdminMenuForm = ({ editingItem, onClose, categories }: AdminMenuFor
         description_es: editingItem.description_es || "",
         description_fr: editingItem.description_fr || "",
         description_it: editingItem.description_it || "",
+        description_th: editingItem.description_th || "",
+        description_ms: editingItem.description_ms || "",
+        description_id: editingItem.description_id || "",
       });
     }
   }, [editingItem]);
@@ -135,6 +144,9 @@ export const AdminMenuForm = ({ editingItem, onClose, categories }: AdminMenuFor
         description_es: finalTranslations.description_es || null,
         description_fr: finalTranslations.description_fr || null,
         description_it: finalTranslations.description_it || null,
+        description_th: finalTranslations.description_th || null,
+        description_ms: finalTranslations.description_ms || null,
+        description_id: finalTranslations.description_id || null,
       };
 
       const result = await api.saveItem(itemData, editingItem?.id);
@@ -234,7 +246,7 @@ export const AdminMenuForm = ({ editingItem, onClose, categories }: AdminMenuFor
               />
               {!editingItem && (
                 <p className="text-xs text-muted-foreground">
-                  Will be auto-translated to Korean, Japanese, Chinese, Vietnamese, Russian, Kazakh, Spanish, French, and Italian
+                  Will be auto-translated to Korean, Japanese, Chinese, Vietnamese, Russian, Kazakh, Spanish, French, Italian, Thai, Malay and Indonesian
                 </p>
               )}
             </div>

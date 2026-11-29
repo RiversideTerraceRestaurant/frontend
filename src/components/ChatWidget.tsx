@@ -343,6 +343,8 @@ export function ChatWidget() {
       cn: ["无酒精饮品", "含酒精饮品"], ru: ["Безалкогольные напитки", "Алкогольные напитки"],
       kz: ["Алкогольсіз сусындар", "Алкогольді сусындар"], es: ["Sin alcohol", "Con alcohol"],
       fr: ["Sans alcool", "Avec alcool"], it: ["Analcolici", "Alcolici"],
+      th: ["เครื่องดื่มไม่มีแอลกอฮอล์", "เครื่องดื่มแอลกอฮอล์"], ms: ["Minuman tanpa alkohol", "Minuman beralkohol"],
+      id: ["Minuman tanpa alkohol", "Minuman beralkohol"],
     };
     return [
       ...filters.diets.map(diet => dietLabels[diet]),

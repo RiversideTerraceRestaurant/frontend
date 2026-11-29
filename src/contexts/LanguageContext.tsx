@@ -1,6 +1,6 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from "react";
 
-export type Language = "en" | "ko" | "ja" | "cn" | "vi" | "ru" | "kz" | "es" | "fr" | "it";
+export type Language = "en" | "ko" | "ja" | "cn" | "vi" | "ru" | "kz" | "es" | "fr" | "it" | "th" | "ms" | "id";
 
 interface LanguageContextType {
   language: Language;
@@ -19,14 +19,17 @@ const languageLabels: Record<Language, string> = {
   es: "Español",
   fr: "Français",
   it: "Italiano",
+  th: "ไทย",
+  ms: "Bahasa Melayu",
+  id: "Bahasa Indonesia",
 };
 
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
 
 const STORAGE_KEY = "rtr_language";
-const SUPPORTED: Language[] = ["en", "ko", "ja", "cn", "vi", "ru", "kz", "es", "fr", "it"];
+const SUPPORTED: Language[] = ["en", "ko", "ja", "cn", "vi", "ru", "kz", "es", "fr", "it", "th", "ms", "id"];
 // Browser language codes that differ from ours.
-const ALIASES: Record<string, Language> = { zh: "cn", kk: "kz" };
+const ALIASES: Record<string, Language> = { zh: "cn", kk: "kz", in: "id" };
 
 /** First supported language from the visitor's device settings, else English. */
 export function detectDeviceLanguage(preferred: readonly string[] = typeof navigator === "undefined" ? [] : navigator.languages?.length ? navigator.languages : [navigator.language]): Language {
