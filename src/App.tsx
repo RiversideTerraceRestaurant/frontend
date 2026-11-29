@@ -18,6 +18,7 @@ const AdminLayout = lazy(() => import("./pages/admin/AdminLayout"));
 const AdminBookingPage = lazy(() => import("./pages/admin/AdminBookingPage"));
 const AdminMenuPage = lazy(() => import("./pages/admin/AdminMenuPage"));
 const AdminTablesPage = lazy(() => import("./pages/admin/AdminTablesPage"));
+const WhatsAppTestPage = lazy(() => import("./pages/admin/WhatsAppTestPage"));
 const pageFallback = <div className="min-h-screen" />;
 import NotFound from "./pages/NotFound";
 import { ChatWidget } from "@/components/ChatWidget";
@@ -47,6 +48,8 @@ const App = () => (
               <Route path="/admin/booking/list" element={<Suspense fallback={pageFallback}><AdminBookingPage /></Suspense>} />
               <Route path="/admin/menu" element={<Suspense fallback={pageFallback}><AdminMenuPage /></Suspense>} />
               <Route path="/admin/tables" element={<Suspense fallback={pageFallback}><AdminTablesPage /></Suspense>} />
+              {/* WhatsApp channel test console (admin only, inside the admin layout's sign-in guard). */}
+              <Route path="/wa/test" element={<Suspense fallback={pageFallback}><WhatsAppTestPage /></Suspense>} />
             </Route>
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />

@@ -376,7 +376,7 @@ export function ChatWidget() {
       ];
   const disabled = loading || sent >= 20;
   // The guest assistant has no place in the admin dashboard.
-  if (location.pathname.startsWith("/admin")) return null;
+  if (location.pathname.startsWith("/admin") || location.pathname.startsWith("/wa/")) return null;
   return (
     <Dialog
       open={open}
