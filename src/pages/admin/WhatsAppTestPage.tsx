@@ -47,7 +47,6 @@ export default function WhatsAppTestPage() {
   const [template, setTemplate] = useState("hello_world");
   const [templateLanguage, setTemplateLanguage] = useState("en_US");
   const [sending, setSending] = useState<"" | "text" | "template" | "rating">("");
-  const [ratingLanguage, setRatingLanguage] = useState<"en" | "vi">("vi");
 
   const refresh = useCallback(async () => {
     try {
@@ -101,7 +100,7 @@ export default function WhatsAppTestPage() {
     if (!to.trim()) return toast({ title: "Enter a phone number", variant: "destructive" });
     setSending("rating");
     try {
-      const result = await whatsappApi.askRating(to, ratingLanguage);
+      const result = await whatsappApi.askRating(to);
       toast({ title: "Rating request sent", description: result.messageId || undefined });
     } catch (error) {
       toast({ title: "WhatsApp did not accept the message", description: errorText(error), variant: "destructive" });
@@ -213,10 +212,6 @@ export default function WhatsAppTestPage() {
             </div>
             <div className="mt-3 flex items-center gap-2 border-t border-[#f0e4d4] pt-3">
               <p className="flex-1 text-xs text-[#7a5a4c]">Ask for a 1–5 ⭐ rating. Each score opens its own list of reasons. Only within 24 hours of the guest's last message.</p>
-              <select value={ratingLanguage} onChange={(event) => setRatingLanguage(event.target.value as "en" | "vi")} className="h-9 rounded-full border border-input bg-background px-3 text-sm" aria-label="Rating language">
-                <option value="vi">Tiếng Việt</option>
-                <option value="en">English</option>
-              </select>
               <Button type="button" variant="outline" className="shrink-0 rounded-full" disabled={!status?.canSend || sending !== ""} onClick={() => void askRating()}>
                 {sending === "rating" && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Ask for rating
               </Button>
