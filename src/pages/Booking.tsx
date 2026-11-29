@@ -17,7 +17,7 @@ import { AREA_PHOTOS } from "@/content/areaPhotos";
 import { BookingSearch, type BookingSearchValue } from "@/components/BookingSearch";
 import { MAX_ONLINE_GUESTS, endTimeFor, normaliseSearch, restaurantNow, slotsOn } from "@/lib/bookingSlots";
 import { cn } from "@/lib/utils";
-import { FIRST_COLUMN_LAST, addError, canSeatFrom, selectionError, tableNumber, terraceTablesFor, type RuleError } from "@/lib/tableRules";
+import { FIRST_COLUMN_LAST, TERRACE_MAX_GUESTS, addError, canSeatFrom, selectionError, tableNumber, terracePairOf, type RuleError } from "@/lib/tableRules";
 import { useTablePhotos } from "@/components/TablePhotoViewer";
 
 const statusColor: Record<TableStatus, string> = {
@@ -26,7 +26,6 @@ const statusColor: Record<TableStatus, string> = {
   RESERVED: "#d64545",
   OCCUPIED: "#8a4b2d",
   MAINTENANCE: "#9aa0a6",
-  FULL: "#b07a5a",
 };
 const SELECTED_COLOR = "#2563eb";
 
@@ -36,7 +35,6 @@ const statusLabelKey: Record<TableStatus, string> = {
   RESERVED: "statusReserved",
   OCCUPIED: "statusOccupied",
   MAINTENANCE: "statusMaintenance",
-  FULL: "statusFull",
 };
 const fill = (text: string, values: Record<string, string | number>) => text.replace(/\{(\w+)\}/g, (match, key: string) => (key in values ? String(values[key]) : match));
 
@@ -93,7 +91,7 @@ export default function Booking() {
   const guestCount = Number(form.numberOfGuests) || 0;
   const availableCount = displayTables.filter((table) => table.status === "AVAILABLE").length;
   const freeTables = displayTables.filter((table) => table.status === "AVAILABLE");
-  const terraceFull = area === "TERRACE" && displayTables.some((table) => table.status === "FULL");
+  const terraceTooLarge = area === "TERRACE" && guestCount > TERRACE_MAX_GUESTS;
   const selectionProblem: RuleError | null = selectedTables.length ? selectionError(area, selectedTables, guestCount) : null;
   const selectionComplete = selectedTables.length > 0 && !selectionProblem;
   /** Tables that can seat (part of) this party; the rest are dimmed on the map. */
@@ -280,7 +278,7 @@ export default function Booking() {
     if (form.bookingDate < now.date || (form.bookingDate === now.date && form.startTime <= now.time)) return t("bookingPastTime");
     if (form.endTime <= form.startTime) return t("bookingEndAfterStart");
     if (area === "VERONA" && guestCount < 3) return t("bookingVeronaMinimum");
-    if (terraceFull) return t("bookingTerraceFull");
+    if (terraceTooLarge) return t("bookingTerraceMax");
     if (selectedTables.length === 0) return t("bookingChooseTables");
     if (selectedTables.some((table) => table.status !== "AVAILABLE")) return t("bookingUnavailableSelected");
     if (selectedTables.some((table) => table.area !== area)) return t("bookingWrongAreaSelected");
@@ -295,10 +293,17 @@ export default function Booking() {
     if (lastToggleRef.current.id === table.id && now - lastToggleRef.current.at < 450) return;
     lastToggleRef.current = { id: table.id, at: now };
     const warn = (description: string) => toast({ title: t("bookingFormIncomplete"), description, variant: "destructive" });
-    if (table.status === "FULL") return warn(t("bookingTerraceFull"));
     if (table.status !== "AVAILABLE") return;
     if (guestCount > MAX_ONLINE_GUESTS) return warn(t("bookingLargeParty"));
     if (area === "VERONA" && guestCount <= 2) return warn(t("bookingVeronaMinimum"));
+    if (terraceTooLarge) return warn(t("bookingTerraceMax"));
+    // Terrace 4-seat pairs are fixed: one tap selects (or clears) the whole pair.
+    const pair = area === "TERRACE" && guestCount >= 3 ? terracePairOf(tableNumber(table)) : undefined;
+    if (pair) {
+      if (selectedTableIds.includes(table.id)) return setSelectedTableIds([]);
+      if (!seatable.has(table.id)) return warn(t("bookingCannotSeatHere"));
+      return setSelectedTableIds(freeTables.filter((item) => pair.includes(tableNumber(item))).map((item) => item.id));
+    }
     const numbersOf = (list: RestaurantTable[]) => list.map(tableNumber).sort((a, b) => a - b);
     const adjacent = (numbers: number[]) => numbers.every((number, index) => index === 0 || number === numbers[index - 1] + 1);
 
@@ -375,7 +380,7 @@ export default function Booking() {
       setOtp("");
       toast({ title: t("bookingOtpSent"), description: t("bookingOtpSentDescription") });
     } catch (error) {
-      if (error instanceof ApiError && (error.code === "TABLE_NOT_AVAILABLE" || error.code === "TERRACE_SPLIT_LIMIT")) await loadTables();
+      if (error instanceof ApiError && error.code === "TABLE_NOT_AVAILABLE") await loadTables();
       toast({ title: t("bookingCannotRequestOtp"), description: error instanceof Error ? error.message : t("bookingTryAnotherTable"), variant: "destructive" });
     } finally {
       setSubmitting(false);
@@ -392,7 +397,7 @@ export default function Booking() {
       if (booking.warning) toast({ title: t("bookingSuccessTitle"), description: booking.warning });
       await loadTables();
     } catch (error) {
-      if (error instanceof ApiError && (error.code === "TABLE_NOT_AVAILABLE" || error.code === "TERRACE_SPLIT_LIMIT")) await loadTables();
+      if (error instanceof ApiError && error.code === "TABLE_NOT_AVAILABLE") await loadTables();
       toast({ title: t("bookingOtpFailed"), description: error instanceof Error ? error.message : t("bookingTryAgain"), variant: "destructive" });
     } finally {
       setSubmitting(false);
@@ -500,15 +505,17 @@ export default function Booking() {
               role="status"
               className={cn(
                 "mb-3 rounded-2xl border px-3 py-2 text-sm",
-                terraceFull || (selectionProblem && selectionProblem !== "bookingCapacityTooSmall") ? "border-red-200 bg-red-50 text-red-800"
+                terraceTooLarge || (selectionProblem && selectionProblem !== "bookingCapacityTooSmall") ? "border-red-200 bg-red-50 text-red-800"
                   : selectionComplete ? "border-emerald-200 bg-emerald-50 text-emerald-900" : "border-[#eadcc8] bg-[#fdf9f3] text-[#5b3a2e]",
               )}
             >
               <p className="font-semibold">
-                {fill(t("bookingNeedSeats"), { guests: guestCount, tables: area === "TERRACE" ? terraceTablesFor(guestCount) : guestCount <= 2 ? 1 : `1–${Math.min(3, Math.ceil(guestCount / 2))}` })}
+                {area === "TERRACE" && !terraceTooLarge
+                  ? fill(t(guestCount <= 2 ? "bookingTerraceNeedTwo" : "bookingTerraceNeedPair"), { guests: guestCount })
+                  : fill(t("bookingNeedSeats"), { guests: guestCount, tables: guestCount <= 2 ? 1 : `1–${Math.min(3, Math.ceil(guestCount / 2))}` })}
               </p>
               <p className="mt-0.5 text-xs opacity-90">
-                {terraceFull ? t("bookingTerraceFull")
+                {terraceTooLarge ? t("bookingTerraceMax")
                   : selectionProblem && selectionProblem !== "bookingCapacityTooSmall" ? t(selectionProblem)
                   : selectionComplete ? `${fill(t("bookingSeatsProgress"), { selected: selectedCapacity, guests: guestCount })} · ${t("bookingSelectionComplete")}`
                   : selectedTables.length ? `${fill(t("bookingSeatsProgress"), { selected: selectedCapacity, guests: guestCount })} · ${t("bookingAddNeighbour")}`
@@ -585,7 +592,7 @@ export default function Booking() {
             </div>
 
             <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1.5 text-xs text-[#6b5146]">
-              {(["AVAILABLE", "HOLD", "RESERVED", ...(terraceFull ? ["FULL"] : [])] as TableStatus[]).map((status) => (
+              {(["AVAILABLE", "HOLD", "RESERVED"] as TableStatus[]).map((status) => (
                 <span key={status} className="inline-flex items-center gap-1.5">
                   <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: statusColor[status] }} />
                   {t(statusLabelKey[status])}
@@ -632,7 +639,6 @@ export default function Booking() {
               <p className="font-semibold">{selectionLabel}</p>
               <p className="mt-0.5 text-xs opacity-80">{AREAS.find((item) => item.value === area)?.label} · {form.bookingDate} · {form.startTime}–{form.endTime} · {guestCount} {t("bookingGuestLabel")}</p>
               {selectionProblem && <p className="mt-1 text-xs font-medium text-red-600">{selectionProblem === "bookingCapacityTooSmall" ? t("bookingNotEnoughSeats") : t(selectionProblem)}</p>}
-              {terraceFull && <p className="mt-1 text-xs font-medium text-red-600">{t("bookingTerraceFull")}</p>}
             </div>
 
             <div className="grid gap-3.5">
@@ -690,7 +696,7 @@ export default function Booking() {
                   {t("bookingConfirmationLabel")} <RequiredMark />
                 </Label>
               </div>
-              <Button type="submit" disabled={submitting || !selectionComplete || terraceFull} className="h-12 rounded-2xl bg-[#c0392b] text-base font-semibold text-white shadow-lg shadow-[#c0392b]/25 hover:bg-[#a93226]">
+              <Button type="submit" disabled={submitting || !selectionComplete || terraceTooLarge} className="h-12 rounded-2xl bg-[#c0392b] text-base font-semibold text-white shadow-lg shadow-[#c0392b]/25 hover:bg-[#a93226]">
                 {submitting ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : <CalendarCheck className="mr-2 h-5 w-5" />}
                 {t("bookingContinue")}
               </Button>

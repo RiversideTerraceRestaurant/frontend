@@ -11,7 +11,7 @@ import type { Booking, RestaurantArea, RestaurantTable } from "@/types/booking";
 import { STATUS_STYLE, byTableNumber, isActive, toMinutes, toTime } from "@/features/time-map/timeMapUtils";
 import { cn } from "@/lib/utils";
 import { DURATION_MINUTES } from "@/lib/bookingSlots";
-import { MAX_JOINED_SEATS, addError, selectionError, terraceSplitAllowed, type RuleError } from "@/lib/tableRules";
+import { MAX_JOINED_SEATS, addError, selectionError, type RuleError } from "@/lib/tableRules";
 
 const PLACEHOLDER_EMAIL = "timemap@riversideterrace.local";
 const PLACEHOLDER_PHONE = "0000000000";
@@ -28,7 +28,9 @@ const RULE_TEXT: Record<RuleError, string> = {
   bookingOneTableForTwo: "1–2 guests take one table. Raise the party size to join tables.",
   bookingTooManyTables: "These tables already seat the party. Raise the party size to join more.",
   bookingCapacityTooSmall: "Not enough seats yet: add an adjacent table in the same column.",
-  bookingTerraceFull: "The terrace is already split into 4 tables for 4 and 4 tables for 2 at this time.",
+  bookingTerraceTwoSeat: "On the terrace, 1–2 guests take one 2-seat table: T5, T6, T7 or T8.",
+  bookingTerracePairs: "On the terrace, 3–4 guests take one fixed 4-seat pair: T1–T2, T3–T4, T9–T10 or T11–T12.",
+  bookingTerraceMax: "The terrace seats parties of up to 4 guests.",
 };
 
 /** Start times; every booking lasts exactly 2 hours, so the last start is 21:30. */
@@ -82,12 +84,7 @@ export function BookingDialog({
   }, [dayBookings, booking, form.date, form.startTime, form.endTime]);
   const selectedTables = areaTables.filter((table) => form.tableIds.includes(table.id));
   const capacity = selectedTables.reduce((sum, table) => sum + table.capacity, 0);
-  // Cancelled/rejected bookings hold no table, so the split limit only matters for live ones.
-  const holdsTables = !booking || isActive(booking);
-  const terraceFull = form.area === "TERRACE" && holdsTables && dayBookings.length > 0 && !terraceSplitAllowed(
-    dayBookings.filter((other) => other.bookingDate === form.date), form.startTime, form.endTime, Math.max(1, selectedTables.length), booking?.id,
-  );
-  const problem: RuleError | null = !form.tableIds.length ? null : selectionError(form.area, selectedTables, form.guests) ?? (terraceFull ? "bookingTerraceFull" : null);
+  const problem: RuleError | null = !form.tableIds.length ? null : selectionError(form.area, selectedTables, form.guests);
 
   const run = async (label: string, action: () => Promise<Booking | void>, done: string) => {
     setBusy(label);
