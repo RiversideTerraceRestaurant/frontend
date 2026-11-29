@@ -44,5 +44,5 @@ export const whatsappApi = {
   sendText: (to: string, text: string) => request<SendResult>("/admin/wa/send", json("POST", { to, text })),
   sendTemplate: (to: string, template: string, language: string) => request<SendResult>("/admin/wa/send", json("POST", { to, template, language })),
   /** Sends the 1–5 star rating list (or, with `form`, the one-screen rating Flow) (works only within 24 hours of the guest's last message). */
-  askRating: (to: string, form = false) => request<SendResult>("/admin/wa/rating", json("POST", { to, language: "en", form })),
+  askRating: (to: string, form = false, draft = false) => request<SendResult>("/admin/wa/rating", json("POST", { to, language: "en", form, draft })),
 };

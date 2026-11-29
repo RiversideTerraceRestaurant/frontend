@@ -96,11 +96,12 @@ export default function WhatsAppTestPage() {
     }
   };
 
+  const [flowDraft, setFlowDraft] = useState(true);
   const askRating = async (form: boolean) => {
     if (!to.trim()) return toast({ title: "Enter a phone number", variant: "destructive" });
     setSending(form ? "form" : "rating");
     try {
-      const result = await whatsappApi.askRating(to, form);
+      const result = await whatsappApi.askRating(to, form, flowDraft);
       toast({ title: "Rating request sent", description: result.messageId || undefined });
     } catch (error) {
       toast({ title: "WhatsApp did not accept the message", description: errorText(error), variant: "destructive" });
@@ -212,6 +213,9 @@ export default function WhatsAppTestPage() {
             </div>
             <div className="mt-3 flex items-center gap-2 border-t border-[#f0e4d4] pt-3">
               <p className="flex-1 text-xs text-[#7a5a4c]">Ask for a 1–5 ⭐ rating: a one-screen form (Flow <code>rtr_rating</code>, must be published) or step-by-step lists. Only within 24 hours of the guest's last message.</p>
+              <label className="flex shrink-0 items-center gap-1.5 text-xs text-[#5b3a2e]" title="Send the unpublished (draft) version of the Flow">
+                <input type="checkbox" checked={flowDraft} onChange={(event) => setFlowDraft(event.target.checked)} />draft
+              </label>
               <Button type="button" variant="outline" className="shrink-0 rounded-full" disabled={!status?.canSend || sending !== ""} onClick={() => void askRating(true)}>
                 {sending === "form" && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Rating form
               </Button>
