@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { CalendarDays, Clock3, Loader2, Search, Users } from "lucide-react";
 import { useBookingCopy } from "@/content/bookingCopy";
-import { MAX_ONLINE_GUESTS, normaliseSearch, restaurantNow, slotsOn } from "@/lib/bookingSlots";
+import { GROUP_WHATSAPP, MAX_ONLINE_GUESTS, normaliseSearch, restaurantNow, slotLabel, slotsOn } from "@/lib/bookingSlots";
 import { cn } from "@/lib/utils";
 
 export interface BookingSearchValue { date: string; time: string; guests: number }
@@ -17,7 +17,8 @@ export function BookingSearch({
   className?: string;
 }) {
   const { t } = useBookingCopy();
-  const today = restaurantNow().date;
+  // After the same-day cut-off the earliest bookable day is tomorrow.
+  const today = normaliseSearch(restaurantNow().date, null).date;
   const initial = useMemo(() => normaliseSearch(value?.date, value?.time), [value?.date, value?.time]);
   const [date, setDate] = useState(initial.date);
   const [time, setTime] = useState(initial.time);
@@ -48,7 +49,7 @@ export function BookingSearch({
         <Clock3 className="h-4 w-4 shrink-0 text-[#b5452f]" />
         <span className={label}>{t("searchTime")}</span>
         <select value={time} onChange={(event) => setTime(event.target.value)} className="min-w-0 flex-1 cursor-pointer bg-transparent text-[15px] font-medium outline-none">
-          {slots.map((slot) => <option key={slot} value={slot}>{slot}</option>)}
+          {slots.map((slot) => <option key={slot} value={slot}>{slotLabel(slot)}</option>)}
         </select>
       </label>
       <label className={field}>
@@ -69,6 +70,10 @@ export function BookingSearch({
         {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <Search className="h-5 w-5" />}
         {t("findTable")}
       </button>
+      <p className={cn("col-span-full px-1 text-xs", hero ? "text-white/85" : "text-[#7a5a4c]")}>
+        {t("searchLargeGroup").replace("{max}", String(MAX_ONLINE_GUESTS))}{" "}
+        <a href={GROUP_WHATSAPP.url} target="_blank" rel="noreferrer" className="font-semibold underline underline-offset-2">WhatsApp {GROUP_WHATSAPP.label}</a>
+      </p>
     </form>
   );
 }

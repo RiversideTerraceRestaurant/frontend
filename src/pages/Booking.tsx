@@ -126,17 +126,23 @@ export default function Booking() {
   const rowGap = 16;
   const columnGap = 64;
   const canvasPadding = 20;
+  /** Band along the top edge of the map: that side faces the street. */
+  const streetBand = 34;
   const leftX = canvasPadding;
   const rightX = canvasPadding + tableWidth + columnGap;
   const rowCount = useColumnTableLayout
     ? Math.max(1, leftColumnTables.length, rightColumnTables.length + fallbackTables.length)
     : Math.max(1, Math.ceil(displayTables.length / 2));
-  const canvasHeight = Math.max(240, canvasPadding * 2 + rowCount * (tableHeight + rowGap) - rowGap);
+  const canvasHeight = Math.max(240, streetBand + canvasPadding * 2 + rowCount * (tableHeight + rowGap) - rowGap);
   const stageWidth = Math.max(1, Math.min(canvasWidth, canvasContainerWidth));
   const stageScale = stageWidth / canvasWidth;
   const stageHeight = canvasHeight * stageScale;
 
   const getTablePosition = (table: RestaurantTable) => {
+    const position = tablePosition(table);
+    return { x: position.x, y: position.y + streetBand };
+  };
+  const tablePosition = (table: RestaurantTable) => {
     if (!useColumnTableLayout) {
       const index = displayTables.findIndex((item) => item.id === table.id);
       if (index < rowCount) return { x: leftX, y: canvasPadding + (rowCount - 1 - index) * (tableHeight + rowGap) };
@@ -455,6 +461,8 @@ export default function Booking() {
                 <Stage preventDefault={false} width={stageWidth} height={stageHeight} scaleX={stageScale} scaleY={stageScale}>
                   <Layer>
                     <Rect preventDefault={false} x={0} y={0} width={canvasWidth} height={canvasHeight} fill="#fdf9f3" />
+                    <Rect x={0} y={0} width={canvasWidth} height={streetBand - 8} fill="#e9dfd2" listening={false} />
+                    <Text x={0} y={7} width={canvasWidth} align="center" text={`▲ ${t("mapStreet").toUpperCase()} ▲`} fill="#7a5a4c" fontSize={13} fontStyle="bold" letterSpacing={3} listening={false} />
                     {canvasTables.map((table) => {
                       const selected = selectedTableIds.includes(table.id);
                       const disabled = table.status !== "AVAILABLE";

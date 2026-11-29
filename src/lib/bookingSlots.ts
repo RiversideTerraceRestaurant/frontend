@@ -6,11 +6,16 @@ export const LAST_SLOT = "21:30";
 export const DEFAULT_TIME = "19:00";
 export const DURATION_MINUTES = 120;
 export const MAX_ONLINE_GUESTS = 6;
+/** After this time (restaurant time) today can no longer be booked online; the backend enforces it too. */
+export const SAME_DAY_CUTOFF = "18:00";
+/** Restaurant WhatsApp for groups larger than MAX_ONLINE_GUESTS. */
+export const GROUP_WHATSAPP = { label: "+84 911 500 440", url: "https://wa.me/84911500440" };
 
 const toMinutes = (time: string) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5));
 const toTime = (minutes: number) => `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
 
 export const START_SLOTS: string[] = [];
+// Two-hour blocks every 30 minutes: 11:00–13:00, 11:30–13:30 … 21:30–23:30.
 for (let minutes = toMinutes(FIRST_SLOT); minutes <= toMinutes(LAST_SLOT); minutes += 30) START_SLOTS.push(toTime(minutes));
 
 /** Every booking lasts exactly 2 hours from its start; only the start can be chosen (the backend enforces it too). */
@@ -31,10 +36,13 @@ export function restaurantNow(now = new Date()) {
   return { date: `${parts.year}-${parts.month}-${parts.day}`, time: `${parts.hour}:${parts.minute}` };
 }
 
-/** Start slots still open on `date` (today drops slots that have started). */
+/** "19:00–21:00": how a start slot is shown. */
+export const slotLabel = (start: string) => `${start}–${endTimeFor(start)}`;
+
+/** Start slots still open on `date` (today drops slots that have started, and closes at the cut-off). */
 export function slotsOn(date: string, now = restaurantNow()) {
   if (date > now.date) return START_SLOTS;
-  if (date < now.date) return [];
+  if (date < now.date || now.time >= SAME_DAY_CUTOFF) return [];
   return START_SLOTS.filter((slot) => slot > now.time);
 }
 

@@ -1821,6 +1821,21 @@ Object.assign(copy.id, {
   chatContactHint: "Reservasi online untuk maksimal {max} tamu. Kirim pesan atau email kepada kami dan kami akan mengatur tempat duduk untuk rombongan Anda.",
 });
 
+// Large-group note under the search, street side of the table map.
+Object.assign(copy.en, { searchLargeGroup: "Group of more than {max}? Message us on", mapStreet: "Street" });
+Object.assign(copy.vi, { searchLargeGroup: "Nhóm trên {max} người? Nhắn nhà hàng qua", mapStreet: "Mặt đường" });
+Object.assign(copy.ko, { searchLargeGroup: "{max}명 초과 단체는 문의해 주세요:", mapStreet: "도로 쪽" });
+Object.assign(copy.ja, { searchLargeGroup: "{max}名を超える場合はこちらへ:", mapStreet: "通り側" });
+Object.assign(copy.cn, { searchLargeGroup: "超过{max}人？请联系我们：", mapStreet: "街道" });
+Object.assign(copy.ru, { searchLargeGroup: "Больше {max} гостей? Напишите нам в", mapStreet: "Улица" });
+Object.assign(copy.kz, { searchLargeGroup: "{max} адамнан көп пе? Бізге жазыңыз:", mapStreet: "Көше" });
+Object.assign(copy.es, { searchLargeGroup: "¿Más de {max} personas? Escríbenos por", mapStreet: "Calle" });
+Object.assign(copy.fr, { searchLargeGroup: "Plus de {max} personnes ? Écrivez-nous sur", mapStreet: "Rue" });
+Object.assign(copy.it, { searchLargeGroup: "Più di {max} persone? Scrivici su", mapStreet: "Strada" });
+Object.assign(copy.th, { searchLargeGroup: "มากกว่า {max} ท่าน? ติดต่อเราทาง", mapStreet: "ฝั่งถนน" });
+Object.assign(copy.ms, { searchLargeGroup: "Lebih daripada {max} orang? Hubungi kami di", mapStreet: "Jalan" });
+Object.assign(copy.id, { searchLargeGroup: "Lebih dari {max} orang? Hubungi kami di", mapStreet: "Jalan" });
+
 export function useBookingCopy() {
   const { language } = useLanguage();
   const t = useCallback((key: string) => copy[language]?.[key] || copy.en[key] || key, [language]);
