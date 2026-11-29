@@ -46,7 +46,7 @@ export default function WhatsAppTestPage() {
   const [text, setText] = useState("");
   const [template, setTemplate] = useState("hello_world");
   const [templateLanguage, setTemplateLanguage] = useState("en_US");
-  const [sending, setSending] = useState<"" | "text" | "template" | "rating">("");
+  const [sending, setSending] = useState<"" | "text" | "template" | "rating" | "form">("");
 
   const refresh = useCallback(async () => {
     try {
@@ -96,11 +96,11 @@ export default function WhatsAppTestPage() {
     }
   };
 
-  const askRating = async () => {
+  const askRating = async (form: boolean) => {
     if (!to.trim()) return toast({ title: "Enter a phone number", variant: "destructive" });
-    setSending("rating");
+    setSending(form ? "form" : "rating");
     try {
-      const result = await whatsappApi.askRating(to);
+      const result = await whatsappApi.askRating(to, form);
       toast({ title: "Rating request sent", description: result.messageId || undefined });
     } catch (error) {
       toast({ title: "WhatsApp did not accept the message", description: errorText(error), variant: "destructive" });
@@ -211,9 +211,12 @@ export default function WhatsAppTestPage() {
               </Button>
             </div>
             <div className="mt-3 flex items-center gap-2 border-t border-[#f0e4d4] pt-3">
-              <p className="flex-1 text-xs text-[#7a5a4c]">Ask for a 1–5 ⭐ rating. Each score opens its own list of reasons. Only within 24 hours of the guest's last message.</p>
-              <Button type="button" variant="outline" className="shrink-0 rounded-full" disabled={!status?.canSend || sending !== ""} onClick={() => void askRating()}>
-                {sending === "rating" && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Ask for rating
+              <p className="flex-1 text-xs text-[#7a5a4c]">Ask for a 1–5 ⭐ rating: a one-screen form (Flow <code>rtr_rating</code>, must be published) or step-by-step lists. Only within 24 hours of the guest's last message.</p>
+              <Button type="button" variant="outline" className="shrink-0 rounded-full" disabled={!status?.canSend || sending !== ""} onClick={() => void askRating(true)}>
+                {sending === "form" && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Rating form
+              </Button>
+              <Button type="button" variant="ghost" className="shrink-0 rounded-full" disabled={!status?.canSend || sending !== ""} onClick={() => void askRating(false)}>
+                {sending === "rating" && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Lists
               </Button>
             </div>
           </section>
