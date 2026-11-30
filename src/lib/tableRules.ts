@@ -1,4 +1,4 @@
-import type { RestaurantArea, RestaurantTable } from "@/types/booking";
+import type { Booking, RestaurantArea, RestaurantTable } from "@/types/booking";
 
 /**
  * Table-joining rules shared by the guest booking page and the admin dialog.
@@ -11,13 +11,8 @@ export const MAX_JOINED_SEATS = 6;
 export const FIRST_COLUMN_LAST: Record<RestaurantArea, number> = { TERRACE: 6, ROMA: 6, VERONA: 10, SORRENTO: 4 };
 const VERONA_PAIRS = [[11, 12], [13, 14], [15, 16]];
 
-/**
- * Fixed terrace layout: T5–T8 are single 2-seat tables for 1–2 guests; T1–T2, T3–T4, T9–T10 and T11–T12 are
- * fixed 4-seat pairs for 3–4 guests only. The terrace takes no larger party online.
- */
-export const TERRACE_PAIRS = [[1, 2], [3, 4], [9, 10], [11, 12]];
-const TERRACE_SINGLES = [5, 6, 7, 8];
-export const TERRACE_MAX_GUESTS = 4;
+/** Physical terrace furniture: the terrace splits into at most 4 four-seat and 4 two-seat tables at a time. */
+export const TERRACE_FOUR_TOPS = 4;
 
 /** Copy keys (bookingCopy) explaining why a selection is not allowed. */
 export type RuleError =
@@ -32,27 +27,15 @@ export type RuleError =
   | "bookingOneTableForTwo"
   | "bookingTooManyTables"
   | "bookingCapacityTooSmall"
-  | "bookingTerraceTwoSeat"
-  | "bookingTerracePairs"
-  | "bookingTerraceMax";
+  | "bookingTerraceFull";
 
 export const tableNumber = (table: Pick<RestaurantTable, "tableNumber">) => Number(table.tableNumber.replace(/\D/g, "")) || Number.MAX_SAFE_INTEGER;
 export const columnOf = (area: RestaurantArea, number: number) => (number <= FIRST_COLUMN_LAST[area] ? 0 : 1);
 const seats = (tables: RestaurantTable[]) => tables.reduce((sum, table) => sum + table.capacity, 0);
 const sortByNumber = (tables: RestaurantTable[]) => [...tables].sort((a, b) => tableNumber(a) - tableNumber(b));
 
-/** The terrace pair a table belongs to, if any. */
-export const terracePairOf = (number: number) => TERRACE_PAIRS.find((pair) => pair.includes(number));
-
-/** Terrace rules for a (possibly partial, unless `complete`) selection: T5–T8 for 1–2 guests, one fixed pair for 3–4. */
-function terraceError(tables: RestaurantTable[], guests: number, complete: boolean): RuleError | null {
-  if (guests > TERRACE_MAX_GUESTS) return "bookingTerraceMax";
-  const numbers = sortByNumber(tables).map(tableNumber);
-  if (guests <= 2) return numbers.length === 1 && TERRACE_SINGLES.includes(numbers[0]) ? null : numbers.length > 1 ? "bookingOneTableForTwo" : "bookingTerraceTwoSeat";
-  const pair = terracePairOf(numbers[0]);
-  if (!pair || !numbers.every((number) => pair.includes(number))) return "bookingTerracePairs";
-  return complete && numbers.length !== 2 ? "bookingCapacityTooSmall" : null;
-}
+/** Fewest terrace places (2 seats each) that seat the party. */
+export const terraceTablesFor = (guests: number) => Math.max(1, Math.min(MAX_JOINED_TABLES, Math.ceil(guests / 2)));
 
 /** True when the group would still seat everyone without one of its end tables. */
 function hasSpareTable(tables: RestaurantTable[], guests: number) {
@@ -78,10 +61,6 @@ export function selectionError(area: RestaurantArea, tables: RestaurantTable[], 
   if (!Number.isInteger(guests) || guests < 1) return "bookingGuestInvalid";
   if (guests > MAX_JOINED_SEATS) return "bookingLargeParty";
   if (area === "VERONA" && guests <= 2) return "bookingVeronaMinimum";
-  if (area === "TERRACE") {
-    const terrace = terraceError(tables, guests, true);
-    if (terrace) return terrace;
-  }
   const shape = shapeError(area, tables);
   if (shape) return shape;
   if (guests <= 2 && tables.length > 1) return "bookingOneTableForTwo";
@@ -98,13 +77,8 @@ export function selectionError(area: RestaurantArea, tables: RestaurantTable[], 
 export function addError(area: RestaurantArea, selected: RestaurantTable[], table: RestaurantTable, guests: number): RuleError | null {
   if (guests > MAX_JOINED_SEATS) return "bookingLargeParty";
   if (area === "VERONA" && guests <= 2) return "bookingVeronaMinimum";
-  if (area === "TERRACE" && guests > TERRACE_MAX_GUESTS) return "bookingTerraceMax";
   if (selected.length && seats(selected) >= guests) return guests <= 2 ? "bookingOneTableForTwo" : "bookingTooManyTables";
   const next = [...selected, table];
-  if (area === "TERRACE") {
-    const terrace = terraceError(next, guests, false);
-    if (terrace) return terrace;
-  }
   const shape = shapeError(area, next);
   if (shape) return shape;
   if (hasSpareTable(next, guests)) return "bookingTooManyTables";
@@ -126,4 +100,43 @@ export function canSeatFrom(area: RestaurantArea, table: RestaurantTable, free: 
     }
   }
   return false;
+}
+
+// ---------------- terrace split limit ----------------
+
+const TERRACE_LAST = 12;
+
+/**
+ * Whether the terrace furniture (4 four-tops and 4 two-tops, filling T1–T12 exactly) can be laid out around these
+ * parties (table numbers). A four-top covers two adjacent places of one column inside one party or one free run,
+ * so it works when at least 4 four-tops fit: no fifth 2-seat table, and no lone place left over.
+ */
+export function terraceLayoutFits(parties: number[][]) {
+  const owner = new Array<number>(TERRACE_LAST + 1).fill(0);
+  for (const [index, numbers] of parties.entries()) {
+    for (const number of numbers) {
+      if (number < 1 || number > TERRACE_LAST || owner[number]) return false;
+      owner[number] = index + 1;
+    }
+  }
+  let fourTops = 0;
+  let run = 0;
+  for (let number = 1; number <= TERRACE_LAST; number++) {
+    const continues = number > 1 && number !== FIRST_COLUMN_LAST.TERRACE + 1 && owner[number] === owner[number - 1];
+    if (!continues) { fourTops += Math.floor(run / 2); run = 0; }
+    run++;
+  }
+  return fourTops + Math.floor(run / 2) >= TERRACE_FOUR_TOPS;
+}
+
+const hm = (time: string) => time.slice(0, 5);
+
+/** Whether one more terrace party on `numbers` fits alongside the active terrace bookings throughout [start, end). */
+export function terraceSplitAllowed(bookings: Booking[], start: string, end: string, numbers: number[], ignoreId?: number) {
+  const others = bookings.filter((booking) => booking.id !== ignoreId && booking.area === "TERRACE" && ["PENDING", "APPROVED"].includes(booking.status) && booking.tables.length);
+  const points = [hm(start), ...others.map((booking) => hm(booking.startTime)).filter((time) => time > hm(start) && time < hm(end))];
+  return points.every((point) => terraceLayoutFits([
+    numbers,
+    ...others.filter((booking) => hm(booking.startTime) <= point && hm(booking.endTime) > point).map((booking) => booking.tables.map(tableNumber)),
+  ]));
 }

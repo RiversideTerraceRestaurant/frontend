@@ -841,11 +841,8 @@ Object.assign(copy.en, {
   bookingSameColumnOnly: "Tables can only be joined within the same column.",
   bookingOneTableForTwo: "Parties of 1–2 guests can select only one table.",
   bookingTooManyTables: "These tables already seat your party. To join more tables, increase the number of guests in the form first.",
-  bookingTerraceTwoSeat: "On the terrace, parties of 1–2 guests take one 2-seat table: T5, T6, T7 or T8.",
-  bookingTerracePairs: "On the terrace, parties of 3–4 guests take one fixed 4-seat pair: T1–T2, T3–T4, T9–T10 or T11–T12.",
-  bookingTerraceMax: "The terrace seats parties of up to 4 guests online. Please choose another area or contact the restaurant.",
-  bookingTerraceNeedTwo: "{guests} guest(s) · choose one 2-seat table (T5–T8)",
-  bookingTerraceNeedPair: "{guests} guests · choose one 4-seat pair (T1–T2, T3–T4, T9–T10 or T11–T12)",
+  bookingTerraceFull: "The terrace is already split into as many tables as it can hold at this time (4 tables for 4 and 4 tables for 2). Please choose another time or area.",
+  statusFull: "Terrace full",
   bookingCannotSeatHere: "This table cannot be joined into enough adjacent seats in its column for your party.",
   bookingNeedSeats: "{guests} guests · choose {tables} adjacent table(s) in one column",
   bookingSeatsProgress: "{selected}/{guests} seats chosen",
@@ -861,11 +858,8 @@ Object.assign(copy.vi, {
   bookingSameColumnOnly: "Chỉ được ghép các bàn trên cùng một cột.",
   bookingOneTableForTwo: "Nhóm 1–2 khách chỉ được chọn 1 bàn.",
   bookingTooManyTables: "Số bàn đã chọn đã đủ chỗ cho nhóm. Muốn ghép thêm bàn, hãy tăng số khách trong form trước.",
-  bookingTerraceTwoSeat: "Ở Terrace, nhóm 1–2 khách ngồi một bàn 2 chỗ: T5, T6, T7 hoặc T8.",
-  bookingTerracePairs: "Ở Terrace, nhóm 3–4 khách ngồi một cặp bàn 4 chỗ cố định: T1–T2, T3–T4, T9–T10 hoặc T11–T12.",
-  bookingTerraceMax: "Terrace chỉ nhận đặt online cho nhóm tối đa 4 khách. Vui lòng chọn khu khác hoặc liên hệ nhà hàng.",
-  bookingTerraceNeedTwo: "{guests} khách · chọn 1 bàn 2 chỗ (T5–T8)",
-  bookingTerraceNeedPair: "{guests} khách · chọn 1 cặp bàn 4 chỗ (T1–T2, T3–T4, T9–T10 hoặc T11–T12)",
+  bookingTerraceFull: "Terrace đã chia hết số bàn có thể vào giờ này (4 bàn 4 và 4 bàn 2). Vui lòng chọn giờ hoặc khu khác.",
+  statusFull: "Terrace kín",
   bookingCannotSeatHere: "Bàn này không ghép được đủ chỗ (bàn kề nhau, cùng cột) cho số khách của bạn.",
   bookingNeedSeats: "{guests} khách · chọn {tables} bàn kề nhau trên cùng một cột",
   bookingSeatsProgress: "Đã chọn {selected}/{guests} chỗ",
@@ -1471,11 +1465,8 @@ Object.assign(copy.th, {
   bookingSameColumnOnly: "ต่อโต๊ะได้เฉพาะในแถวเดียวกัน",
   bookingOneTableForTwo: "กลุ่ม 1–2 ท่านเลือกได้เพียงโต๊ะเดียว",
   bookingTooManyTables: "โต๊ะที่เลือกนั่งได้ครบแล้ว หากต้องการต่อโต๊ะเพิ่ม ให้เพิ่มจำนวนแขกก่อน",
-  bookingTerraceTwoSeat: "ที่ Terrace กลุ่ม 1–2 ท่านนั่งโต๊ะ 2 ที่นั่ง: T5, T6, T7 หรือ T8",
-  bookingTerracePairs: "ที่ Terrace กลุ่ม 3–4 ท่านนั่งคู่โต๊ะ 4 ที่นั่งแบบตายตัว: T1–T2, T3–T4, T9–T10 หรือ T11–T12",
-  bookingTerraceMax: "Terrace รับจองออนไลน์สูงสุด 4 ท่าน กรุณาเลือกโซนอื่นหรือติดต่อร้าน",
-  bookingTerraceNeedTwo: "{guests} ท่าน · เลือกโต๊ะ 2 ที่นั่ง 1 โต๊ะ (T5–T8)",
-  bookingTerraceNeedPair: "{guests} ท่าน · เลือกคู่โต๊ะ 4 ที่นั่ง 1 คู่ (T1–T2, T3–T4, T9–T10 หรือ T11–T12)",
+  bookingTerraceFull: "Terrace จัดโต๊ะเต็มแล้วในเวลานี้ (โต๊ะ 4 ที่ 4 ตัวและโต๊ะ 2 ที่ 4 ตัว) กรุณาเลือกเวลาหรือโซนอื่น",
+  statusFull: "Terrace เต็ม",
   bookingCannotSeatHere: "โต๊ะนี้ต่อกับโต๊ะข้างเคียงในแถวเดียวกันได้ไม่พอสำหรับจำนวนแขก",
   bookingNeedSeats: "{guests} ท่าน · เลือก {tables} โต๊ะที่ติดกันในแถวเดียวกัน",
   bookingSeatsProgress: "เลือกแล้ว {selected}/{guests} ที่นั่ง",
@@ -1614,11 +1605,8 @@ Object.assign(copy.ms, {
   bookingSameColumnOnly: "Meja hanya boleh dicantumkan dalam lajur yang sama.",
   bookingOneTableForTwo: "Kumpulan 1–2 tetamu hanya boleh memilih satu meja.",
   bookingTooManyTables: "Meja ini sudah cukup untuk kumpulan anda. Untuk mencantumkan lebih banyak meja, tambah bilangan tetamu dahulu.",
-  bookingTerraceTwoSeat: "Di Terrace, kumpulan 1–2 tetamu duduk di meja 2 tempat: T5, T6, T7 atau T8.",
-  bookingTerracePairs: "Di Terrace, kumpulan 3–4 tetamu duduk di pasangan meja 4 tempat yang tetap: T1–T2, T3–T4, T9–T10 atau T11–T12.",
-  bookingTerraceMax: "Terrace menerima tempahan dalam talian untuk maksimum 4 tetamu. Sila pilih ruang lain atau hubungi restoran.",
-  bookingTerraceNeedTwo: "{guests} tetamu · pilih satu meja 2 tempat (T5–T8)",
-  bookingTerraceNeedPair: "{guests} tetamu · pilih satu pasangan meja 4 tempat (T1–T2, T3–T4, T9–T10 atau T11–T12)",
+  bookingTerraceFull: "Terrace sudah dibahagikan kepada jumlah meja maksimum pada masa ini (4 meja untuk 4 dan 4 meja untuk 2). Sila pilih masa atau ruang lain.",
+  statusFull: "Terrace penuh",
   bookingCannotSeatHere: "Meja ini tidak boleh dicantumkan dengan meja bersebelahan dalam lajurnya untuk memuatkan kumpulan anda.",
   bookingNeedSeats: "{guests} tetamu · pilih {tables} meja bersebelahan dalam satu lajur",
   bookingSeatsProgress: "{selected}/{guests} tempat duduk dipilih",
@@ -1757,11 +1745,8 @@ Object.assign(copy.id, {
   bookingSameColumnOnly: "Meja hanya dapat digabung dalam kolom yang sama.",
   bookingOneTableForTwo: "Rombongan 1–2 tamu hanya dapat memilih satu meja.",
   bookingTooManyTables: "Meja ini sudah cukup untuk rombongan Anda. Untuk menggabung lebih banyak meja, tambah jumlah tamu dulu.",
-  bookingTerraceTwoSeat: "Di Terrace, rombongan 1–2 tamu duduk di meja 2 kursi: T5, T6, T7 atau T8.",
-  bookingTerracePairs: "Di Terrace, rombongan 3–4 tamu duduk di pasangan meja 4 kursi yang tetap: T1–T2, T3–T4, T9–T10 atau T11–T12.",
-  bookingTerraceMax: "Terrace menerima reservasi online untuk maksimal 4 tamu. Silakan pilih area lain atau hubungi restoran.",
-  bookingTerraceNeedTwo: "{guests} tamu · pilih satu meja 2 kursi (T5–T8)",
-  bookingTerraceNeedPair: "{guests} tamu · pilih satu pasangan meja 4 kursi (T1–T2, T3–T4, T9–T10 atau T11–T12)",
+  bookingTerraceFull: "Terrace sudah dibagi menjadi jumlah meja maksimum pada jam ini (4 meja untuk 4 dan 4 meja untuk 2). Silakan pilih jam atau area lain.",
+  statusFull: "Terrace penuh",
   bookingCannotSeatHere: "Meja ini tidak dapat digabung dengan meja di sebelahnya dalam satu kolom untuk rombongan Anda.",
   bookingNeedSeats: "{guests} tamu · pilih {tables} meja bersebelahan dalam satu kolom",
   bookingSeatsProgress: "{selected}/{guests} kursi dipilih",
@@ -1822,19 +1807,19 @@ Object.assign(copy.id, {
 });
 
 // Large-group note under the search, street side of the table map.
-Object.assign(copy.en, { searchLargeGroup: "Group of more than {max}? Message us on", mapStreet: "Street" });
-Object.assign(copy.vi, { searchLargeGroup: "Nhóm trên {max} người? Nhắn nhà hàng qua", mapStreet: "Mặt đường" });
-Object.assign(copy.ko, { searchLargeGroup: "{max}명 초과 단체는 문의해 주세요:", mapStreet: "도로 쪽" });
-Object.assign(copy.ja, { searchLargeGroup: "{max}名を超える場合はこちらへ:", mapStreet: "通り側" });
-Object.assign(copy.cn, { searchLargeGroup: "超过{max}人？请联系我们：", mapStreet: "街道" });
-Object.assign(copy.ru, { searchLargeGroup: "Больше {max} гостей? Напишите нам в", mapStreet: "Улица" });
-Object.assign(copy.kz, { searchLargeGroup: "{max} адамнан көп пе? Бізге жазыңыз:", mapStreet: "Көше" });
-Object.assign(copy.es, { searchLargeGroup: "¿Más de {max} personas? Escríbenos por", mapStreet: "Calle" });
-Object.assign(copy.fr, { searchLargeGroup: "Plus de {max} personnes ? Écrivez-nous sur", mapStreet: "Rue" });
-Object.assign(copy.it, { searchLargeGroup: "Più di {max} persone? Scrivici su", mapStreet: "Strada" });
-Object.assign(copy.th, { searchLargeGroup: "มากกว่า {max} ท่าน? ติดต่อเราทาง", mapStreet: "ฝั่งถนน" });
-Object.assign(copy.ms, { searchLargeGroup: "Lebih daripada {max} orang? Hubungi kami di", mapStreet: "Jalan" });
-Object.assign(copy.id, { searchLargeGroup: "Lebih dari {max} orang? Hubungi kami di", mapStreet: "Jalan" });
+Object.assign(copy.en, { searchLargeGroup: "Group of more than {max}? Message us on", mapStreet: "Street", mapRiver: "River" });
+Object.assign(copy.vi, { searchLargeGroup: "Nhóm trên {max} người? Nhắn nhà hàng qua", mapStreet: "Mặt đường", mapRiver: "Sông" });
+Object.assign(copy.ko, { searchLargeGroup: "{max}명 초과 단체는 문의해 주세요:", mapStreet: "도로 쪽", mapRiver: "강" });
+Object.assign(copy.ja, { searchLargeGroup: "{max}名を超える場合はこちらへ:", mapStreet: "通り側", mapRiver: "川" });
+Object.assign(copy.cn, { searchLargeGroup: "超过{max}人？请联系我们：", mapStreet: "街道", mapRiver: "河" });
+Object.assign(copy.ru, { searchLargeGroup: "Больше {max} гостей? Напишите нам в", mapStreet: "Улица", mapRiver: "Река" });
+Object.assign(copy.kz, { searchLargeGroup: "{max} адамнан көп пе? Бізге жазыңыз:", mapStreet: "Көше", mapRiver: "Өзен" });
+Object.assign(copy.es, { searchLargeGroup: "¿Más de {max} personas? Escríbenos por", mapStreet: "Calle", mapRiver: "Río" });
+Object.assign(copy.fr, { searchLargeGroup: "Plus de {max} personnes ? Écrivez-nous sur", mapStreet: "Rue", mapRiver: "Rivière" });
+Object.assign(copy.it, { searchLargeGroup: "Più di {max} persone? Scrivici su", mapStreet: "Strada", mapRiver: "Fiume" });
+Object.assign(copy.th, { searchLargeGroup: "มากกว่า {max} ท่าน? ติดต่อเราทาง", mapStreet: "ฝั่งถนน", mapRiver: "แม่น้ำ" });
+Object.assign(copy.ms, { searchLargeGroup: "Lebih daripada {max} orang? Hubungi kami di", mapStreet: "Jalan", mapRiver: "Sungai" });
+Object.assign(copy.id, { searchLargeGroup: "Lebih dari {max} orang? Hubungi kami di", mapStreet: "Jalan", mapRiver: "Sungai" });
 
 export function useBookingCopy() {
   const { language } = useLanguage();
