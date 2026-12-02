@@ -1,0 +1,33 @@
+:root {
+  color-scheme: light dark;
+  font: 100%/1.6 system-ui, sans-serif;
+}
+
+body {
+  margin: 0;
+}
+
+main {
+  box-sizing: border-box;
+  max-width: 46rem;
+  margin-inline: auto;
+  padding: clamp(1.25rem, 5vw, 3rem);
+}
+
+h1,
+h2 {
+  line-height: 1.25;
+}
+
+h2 {
+  margin-block: 1.5rem 0.5rem;
+  font-size: 1.125rem;
+}
+
+p {
+  margin-block: 0.5rem 1rem;
+}
+
+a {
+  overflow-wrap: anywhere;
+}

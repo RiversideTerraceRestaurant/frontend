@@ -465,6 +465,8 @@ export default function Home() {
             <a href="#spaces">{t.spaces}</a>
             <Link to="/menu">{t.menu}</Link>
             <Link to="/booking">{booking("navBooking")}</Link>
+            <a href="/privacy-policy.html" lang="en">Privacy Policy</a>
+            <a href="/terms-of-service.html" lang="en">Terms of Service</a>
           </nav>
         </div>
         <div className="rtr-footer-bottom">
