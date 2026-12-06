@@ -88,7 +88,25 @@ export interface AdminBookingPayload {
   note?: string;
 }
 
+/** A guest rating from the WhatsApp form, linked to the guest's booking when the phone matched one. */
+export interface GuestRating {
+  id: number;
+  phone: string;
+  customerName: string | null;
+  bookingId: number | null;
+  bookingCode: string | null;
+  bookingDate: string | null;
+  startTime: string | null;
+  area: RestaurantArea | null;
+  stars: number;
+  reasons: string[];
+  comment: string | null;
+  wantsCallback: boolean;
+  createdAt: string;
+}
+
 export const adminBookingApi = {
+  ratings: () => request<GuestRating[]>("/admin/ratings"),
   bookings: (params: Record<string, string> = {}) => request<Booking[]>(`/admin/bookings${search(params)}`),
   bookingsPage: (params: Record<string, string> = {}) => request<BookingPage>(`/admin/bookings/page${search(params)}`),
   booking: (id: number) => request<Booking>(`/admin/bookings/${id}`),
