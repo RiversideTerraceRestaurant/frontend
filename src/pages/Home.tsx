@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { BookingSearch } from "@/components/BookingSearch";
+import { GuestReviews } from "@/components/GuestReviews";
 import { useBookingCopy } from "@/content/bookingCopy";
 import {
-  ArrowDown,
   ArrowUpRight,
   ChevronLeft,
   ChevronRight,
@@ -173,7 +173,6 @@ export default function Home() {
           </picture>
           <div className="rtr-hero-shade" />
           <div className="rtr-hero-content">
-            <span className="rtr-hero-intro">{t.welcome}</span>
             <h1 id="hero-title">
               {t.heroTitle.map((line, i) => (
                 <span key={line}>
@@ -194,18 +193,10 @@ export default function Home() {
               <ArrowUpRight size={17} />
             </Link>
           </div>
-          <div className="rtr-hero-bottom">
-            <span>{t.tagline}</span>
-            <a href="#story" aria-label={t.story}>
-              <span>{t.scroll}</span>
-              <ArrowDown size={18} />
-            </a>
-          </div>
         </section>
 
         <section id="story" className="rtr-story rtr-section">
           <div className="rtr-story-copy" data-reveal>
-            <span className="rtr-kicker">{t.hello}</span>
             <h2>{t.storyTitle}</h2>
             <p>{t.storyBody1}</p>
             <p>{t.storyBody2}</p>
@@ -231,7 +222,6 @@ export default function Home() {
         <section id="signatures" className="rtr-signatures rtr-section">
           <div className="rtr-section-heading" data-reveal>
             <div>
-              <span className="rtr-kicker">{t.appetite}</span>
               <h2>{t.dishesTitle}</h2>
             </div>
             <Link to="/menu" className="rtr-text-link">
@@ -304,7 +294,6 @@ export default function Home() {
         <section id="spaces" className="rtr-spaces">
           <div className="rtr-spaces-top rtr-section">
             <div data-reveal>
-              <span className="rtr-kicker">{t.spacesIntro}</span>
               <h2>{t.spacesTitle}</h2>
             </div>
             <p>{t.spacesBody}</p>
@@ -416,8 +405,9 @@ export default function Home() {
           </div>
         </section>
 
+        <GuestReviews />
+
         <section className="rtr-invitation rtr-section" data-reveal>
-          <span className="rtr-kicker">{t.invitationIntro}</span>
           <h2>
             {t.invitationTitle.map((line, i) => (
               <span key={line}>

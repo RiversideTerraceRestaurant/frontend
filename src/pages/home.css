@@ -1058,3 +1058,212 @@
     font-size: 14px;
   }
 }
+
+/* Guest reviews */
+.rtr-reviews {
+  display: grid;
+  gap: 34px;
+  max-width: 1600px;
+  margin: auto;
+  overflow: hidden;
+}
+.rtr-reviews h2 {
+  font-size: clamp(32px, 4.2vw, 58px);
+  line-height: 1.12;
+}
+.rtr-review-ratings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 26px;
+}
+.rtr-review-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: hsl(0 0% 100% / 0.55);
+  transition: border-color 0.2s, transform 0.2s;
+}
+.rtr-review-rating:hover {
+  border-color: var(--gold);
+  transform: translateY(-2px);
+}
+.rtr-review-rating strong {
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--ink);
+}
+.rtr-review-rating > span {
+  display: grid;
+  gap: 2px;
+}
+.rtr-review-rating small {
+  font-size: 12px;
+  color: var(--muted);
+}
+.rtr-review-stars {
+  display: inline-flex;
+  gap: 2px;
+  color: var(--line);
+}
+.rtr-review-stars .is-on {
+  color: hsl(38 92% 52%);
+  fill: currentColor;
+}
+.rtr-reviews-carousel {
+  min-width: 0;
+}
+.rtr-reviews-viewport {
+  overflow: hidden;
+  /* Room for the card shadows inside the clipped viewport. */
+  padding: 4px 4px 40px;
+  margin: -4px -4px -40px;
+}
+.rtr-reviews-track {
+  display: flex;
+  gap: 14px;
+  touch-action: pan-y pinch-zoom;
+}
+.rtr-review-card {
+  position: relative;
+  flex: 0 0 86%;
+  min-width: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 30px 26px 24px;
+  border-radius: 26px;
+  background: #fff;
+  border: 1px solid hsl(38 33% 86%);
+  box-shadow: 0 14px 28px -20px hsl(20 40% 20% / 0.35);
+  overflow: hidden;
+}
+.rtr-review-mark {
+  position: absolute;
+  top: -18px;
+  right: 18px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 140px;
+  line-height: 1;
+  color: hsl(39 60% 72% / 0.45);
+  pointer-events: none;
+}
+.rtr-review-card blockquote {
+  margin: 0;
+  flex: 1;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 20px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+.rtr-review-card figcaption {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid hsl(38 33% 90%);
+}
+.rtr-review-card figcaption strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.rtr-review-card figcaption small {
+  font-size: 12px;
+  color: var(--muted);
+}
+.rtr-review-avatar {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--brand);
+  color: var(--cream);
+  font-weight: 700;
+}
+.rtr-reviews-controls {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 20px;
+}
+.rtr-reviews-dots {
+  display: flex;
+  gap: 6px;
+}
+.rtr-reviews-dots button {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 99px;
+  background: var(--line);
+  cursor: pointer;
+  transition: width 0.3s, background 0.3s;
+}
+.rtr-reviews-dots button.is-active {
+  width: 26px;
+  background: var(--brand);
+}
+.rtr-reviews-arrows {
+  display: flex;
+  gap: 8px;
+}
+.rtr-reviews-arrows button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+.rtr-reviews-arrows button:hover {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--cream);
+}
+.rtr-reviews-cta {
+  margin-top: 14px;
+}
+@media (min-width: 640px) {
+  .rtr-review-card {
+    flex-basis: 58%;
+  }
+}
+@media (min-width: 1024px) {
+  .rtr-reviews {
+    grid-template-columns: minmax(280px, 0.8fr) 2fr;
+    align-items: center;
+    gap: 56px;
+  }
+  .rtr-review-card {
+    flex-basis: 46%;
+    padding: 36px 32px 28px;
+  }
+  .rtr-review-card blockquote {
+    font-size: 22px;
+  }
+}
+
+/* Minimal hero: no intro line or bottom bar, so less room below the content. */
+.rtr-hero-content {
+  padding-bottom: 56px;
+}
+@media (max-width: 639px) {
+  .rtr-hero-content {
+    padding: 26px 5% 30px;
+  }
+}
