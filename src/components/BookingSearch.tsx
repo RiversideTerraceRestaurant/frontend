@@ -32,7 +32,7 @@ export function BookingSearch({
   const hero = variant === "hero";
   const field = cn(
     "flex min-w-0 items-center gap-2 rounded-2xl px-3",
-    hero ? "h-14 bg-white/95 text-[#2b1d17] shadow-sm" : "h-12 border border-[#e6d6c2] bg-white text-[#2b1d17]",
+    hero ? "h-12 bg-white/95 text-[#2b1d17] shadow-sm sm:h-14" : "h-12 border border-[#e6d6c2] bg-white text-[#2b1d17]",
   );
   const label = "sr-only";
   return (
@@ -64,7 +64,7 @@ export function BookingSearch({
         disabled={busy}
         className={cn(
           "col-span-2 flex items-center justify-center gap-2 rounded-2xl bg-[#c0392b] px-6 font-semibold text-white shadow-lg shadow-[#c0392b]/30 transition hover:bg-[#a93226] active:scale-[0.98] disabled:opacity-70 sm:col-span-1",
-          hero ? "h-14 text-base" : "h-12 md:col-span-1",
+          hero ? "h-12 text-base sm:h-14" : "h-12 md:col-span-1",
         )}
       >
         {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <Search className="h-5 w-5" />}

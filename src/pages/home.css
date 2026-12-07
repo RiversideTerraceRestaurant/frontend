@@ -1008,3 +1008,53 @@
 .rtr-hero-content {
   max-width: 100%;
 }
+
+/* Phones: the table search sits in the first screen, right under a compact headline. */
+@media (max-width: 639px) {
+  .rtr-hero {
+    align-items: flex-start;
+    min-height: 0;
+  }
+  .rtr-hero-content {
+    padding: 22px 5% 76px;
+  }
+  .rtr-hero-intro {
+    font-size: 12px;
+    margin-bottom: 8px;
+  }
+  .rtr-hero h1 {
+    font-size: clamp(26px, 8vw, 32px);
+    line-height: 1.12;
+  }
+  .rtr-hero-booking {
+    margin-top: 16px;
+    padding: 12px;
+    border-radius: 20px;
+  }
+  .rtr-hero-content .rtr-hero-booking-title {
+    margin-bottom: 8px;
+    font-size: 15px !important;
+  }
+  .rtr-hero-menu-link {
+    margin-top: 10px;
+  }
+  .rtr-hero-bottom {
+    bottom: 14px;
+  }
+}
+/* The large-group note under the search is not hero body copy. */
+.rtr-hero-content .rtr-hero-booking form p {
+  max-width: none;
+  margin: 2px 0 0;
+  font-size: 12px;
+  line-height: 1.45;
+}
+@media (max-width: 360px) {
+  .rtr-hero-booking label {
+    gap: 6px;
+    padding-inline: 10px;
+  }
+  .rtr-hero-booking select {
+    font-size: 14px;
+  }
+}
