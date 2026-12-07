@@ -21,6 +21,8 @@ self.addEventListener("notificationclick", (event) => {
   event.notification.close();
   const url = new URL(event.notification.data?.url || "/admin/booking/list", self.location.origin).href;
   event.waitUntil((async () => {
+    // WhatsApp messages left for the team open the chat (wa.me) instead of an admin page.
+    if (new URL(url).origin !== self.location.origin) return self.clients.openWindow(url);
     const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
     const admin = windows.find((client) => new URL(client.url).pathname.startsWith("/admin"));
     if (admin) { await admin.focus(); return admin.navigate(url); }
