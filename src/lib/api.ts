@@ -40,7 +40,8 @@ export interface ChatBooking {
 }
 export interface ChatMessage { role: 'user' | 'assistant'; content: string }
 export interface AppliedChatFilters { diets: Exclude<Preferences['diet'], 'any'>[]; maxPrice: number | null; mild: boolean; avoid: string[]; alcohol: 'any' | 'none' | 'alcoholic' }
-export interface ChatReply { appliedFilters?: AppliedChatFilters; language?: Language; conversationId?: string; reply: string; items: (MenuItem & { price_with_vat: number })[]; mode: 'ai' | 'filters' | 'unavailable' | 'booking'; sources?: { id: string; title: string }[]; booking?: ChatBooking | null }
+export interface ChatLocation { address: string; mapsUrl: string }
+export interface ChatReply { appliedFilters?: AppliedChatFilters; language?: Language; conversationId?: string; reply: string; items: (MenuItem & { price_with_vat: number })[]; mode: 'ai' | 'filters' | 'unavailable' | 'booking'; sources?: { id: string; title: string }[]; booking?: ChatBooking | null; location?: ChatLocation | null }
 export interface KnowledgeDocument { content: string; version: string }
 export interface MaintenanceJob { id: string; status: 'running' | 'complete' | 'failed'; current: number; total: number; updated: number; skipped: number; errors: string[] }
 export interface Analytics { totalViews: number; todayViews: number; trackingAvailable: boolean; topItems: { menu_item_id: string; name: string; view_count: number }[] }

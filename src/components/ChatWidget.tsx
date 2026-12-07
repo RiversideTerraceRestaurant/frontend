@@ -3,10 +3,12 @@ import { createPortal } from "react-dom";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
   ArrowRight,
+  ArrowUpRight,
   Ban,
   CalendarCheck,
   ChefHat,
   Mail,
+  MapPin,
   MessageCircle,
   Phone,
   Flame,
@@ -29,11 +31,12 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { useLanguage } from "@/contexts/LanguageContext";
+import { useLanguage, type Language } from "@/contexts/LanguageContext";
 import {
   api,
   type ChatAction,
   type ChatBooking,
+  type ChatLocation,
   type ChatBookingRequest,
   type ChatMessage,
   type ChatReply,
@@ -52,6 +55,7 @@ interface Message extends ChatMessage {
   mode?: ChatReply["mode"];
   filters?: ChatReply["appliedFilters"];
   booking?: ChatBooking | null;
+  location?: ChatLocation | null;
 }
 type Diet = Preferences["diet"];
 const defaults = { diet: "any" as Diet, maxPrice: null as number | null, mild: false };
@@ -310,6 +314,7 @@ export function ChatWidget() {
           mode: response.mode,
           filters: response.appliedFilters,
           booking: response.booking,
+          location: response.location,
         },
       ]);
       setSent((count) => count + 1);
@@ -527,6 +532,7 @@ export function ChatWidget() {
                       </p>
                     </div>
                     {message.booking && <BookingCard booking={message.booking} onBook={openBooking} />}
+                    {message.location && <LocationCard location={message.location} language={language} />}
                     {Boolean(message.items?.length) && (
                       <div className="mt-2 space-y-2">
                         {message.items.map((item) => (
@@ -909,6 +915,33 @@ export function ChatWidget() {
 }
 
 /** Booking answer from RTR AI: book online (small parties) or contact the restaurant (large groups). */
+const MAP_LABEL: Record<Language, string> = {
+  en: "Open in Google Maps", vi: "Mở Google Maps", ko: "Google 지도에서 열기", ja: "Googleマップで開く", cn: "在 Google 地图中打开",
+  ru: "Открыть в Google Картах", kz: "Google Maps-та ашу", es: "Abrir en Google Maps", fr: "Ouvrir dans Google Maps", it: "Apri in Google Maps",
+  th: "เปิดใน Google Maps", ms: "Buka di Google Maps", id: "Buka di Google Maps",
+};
+
+/** Address answers: the address, linked to Google Maps, and a button that opens the directions. */
+function LocationCard({ location, language }: { location: ChatLocation; language: Language }) {
+  return (
+    <a
+      href={location.mapsUrl}
+      target="_blank"
+      rel="noreferrer"
+      className="rtr-ai-dish group mt-2 flex w-full items-center gap-3 rounded-2xl border p-3 text-left"
+    >
+      <span className="rtr-ai-cta flex h-11 w-11 shrink-0 items-center justify-center rounded-xl"><MapPin className="h-5 w-5" /></span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-sm font-semibold">Riverside Terrace</span>
+        <span className="rtr-ai-muted block text-xs leading-5 underline decoration-dotted underline-offset-2">{location.address}</span>
+      </span>
+      <span className="rtr-ai-cta flex min-h-9 shrink-0 items-center gap-1 rounded-full px-3.5 text-xs font-semibold">
+        {MAP_LABEL[language]}<ArrowUpRight className="h-3.5 w-3.5" />
+      </span>
+    </a>
+  );
+}
+
 function BookingCard({ booking, onBook }: { booking: ChatBooking; onBook: (booking: ChatBooking) => void }) {
   const { t: tb } = useBookingCopy();
   const details = [
