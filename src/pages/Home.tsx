@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { BookingSearch } from "@/components/BookingSearch";
-import { GuestReviews } from "@/components/GuestReviews";
 import { useBookingCopy } from "@/content/bookingCopy";
 import {
   ArrowUpRight,
@@ -404,8 +403,6 @@ export default function Home() {
             )}
           </div>
         </section>
-
-        <GuestReviews />
 
         <section className="rtr-invitation rtr-section" data-reveal>
           <h2>
