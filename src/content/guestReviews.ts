@@ -17,7 +17,6 @@ export const GUEST_REVIEWS: GuestReview[] = [
   { name: "Tereh G", stars: 5, quote: "We had a wonderful dining experience at Riverside Terrace Restaurant.", month: "2026-05", source: "Google" },
   { name: "Raghib A", stars: 5, quote: "I had such an amazing time at this Italian restaurant near Dragon Bridge.", month: "2025-11", source: "Google" },
   { name: "Victorina H", stars: 5, quote: "I liked having different seating options, especially the open rooftop terrace", month: "2026-06", source: "Google" },
-  { name: "Ellanah B", stars: 5, quote: "Our food did take an hour to come out, however, it was worth it!!", month: "2026-06", source: "Google" },
 ];
 
 /** Ratings shown beside the carousel. */
